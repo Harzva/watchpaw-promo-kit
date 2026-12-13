@@ -51,11 +51,11 @@
 
 | 时间段 | 段落定位 | 画面与情绪推进 | 可直接复用的仓库素材参考 |
 | --- | --- | --- | --- |
-| `00:00–00:04` | **生活钩子** | 上班惦记猫咪独自在家、窗台惊险靠近、翻相册找上次体检/体重却找不到，3 个快切瞬间引发养宠人瞬间共鸣 | `assets/real-pets/clips/`、`assets/real-pets/photos/editorial/cat-jump.jpg` |
+| `00:00–00:04` | **生活钩子** | 上班惦记猫咪独自在家、窗台惊险靠近、翻相册找上次体检/体重却找不到，3 个快切瞬间引发养宠人瞬间共鸣 | `assets/b-roll/02-window-farewell-16x9.mp4`、`03-cat-curious-cup-9x16.mp4`、`11-door-click-rush-16x9.mp4`、`assets/real-pets/clips/` |
 | `00:04–00:14` | **星云亮相** | 温暖手势点亮手机，丝滑切入 WatchPaw 2.0 极简星云首页——毛孩子居中，功能星云轻盈环绕，一点即问、一句就办 | `interactive-demo/WATCHPAW-Nebula.html`、`assets/ui-2.0/recordings/01-nebula-butler.mp4` |
 | `00:14–00:26` | **记忆与追问** | 口语记下猫粮花销 → 随口一句改金额原位确认 → 换新话题依然精准唤回过往喜好，体现“越用越懂你和它” | `assets/ui-2.0/recordings/02-long-term-memory.mp4`、`03-expense-followup.mp4`、`03-expense-confirm.png`、`04-memory-search.png` |
-| `00:26–00:36` | **守护与陪伴** | 阳台禁区带图提醒一闪而过，紧接着切出每日自动剪辑的 15 秒萌宠高光、多宠照护日历与宠物小镇 | `assets/ui-2.0/recordings/04-watchpaw-demo-15s.mp4`、`05-pet-town.png`、`06-care-overview.webp` |
-| `00:36–00:45` | **温暖收尾** | 回到人宠相伴的安静日常光影，收束到 WatchPaw 图标与主 Slogan，和纸白大留白定格 | `assets/brand/app-icon.png`、`assets/real-pets/photos/editorial/hearth.webp` |
+| `00:26–00:36` | **守护与陪伴** | 阳台禁区带图提醒一闪而过，紧接着切出每日自动剪辑的 15 秒萌宠高光、多宠照护日历与宠物小镇 | `assets/b-roll/05-rainy-sofa-duo-16x9.mp4`、`07-window-seat-cat-nap-9x16.mp4`、`assets/ui-2.0/recordings/04-watchpaw-demo-15s.mp4`、`05-pet-town.png` |
+| `00:36–00:45` | **温暖收尾** | 回到人宠相伴的安静日常光影，收束到 WatchPaw 图标与主 Slogan，和纸白大留白定格 | `assets/b-roll/08-night-lamp-waiting-16x9.mp4`、`13-cozy-reunion-16x9.mp4`、`assets/brand/app-icon.png`、`assets/real-pets/photos/editorial/hearth.webp` |
 
 ---
 

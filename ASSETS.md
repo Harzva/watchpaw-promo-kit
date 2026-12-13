@@ -1,6 +1,6 @@
 # WatchPaw 2.0 · 仓库素材清单
 
-> 本文档列出仓库内所有可直接使用的高清录屏、界面截图、品牌规范与实拍素材（尺寸与时长均基于仓库当前文件实测）。
+> 本文档列出仓库内所有可直接使用的高清底片、交互录屏、界面截图、参考样片与实拍素材（总计 **29 段视频** + **41 张图片/截图** + **1 套离线交互原型**，尺寸与时长均基于仓库当前文件实测）。
 
 ## 一、离线交互星云演示（interactive-demo/）
 
@@ -85,3 +85,31 @@
 | [`assets/real-pets/photos/editorial/home-768.webp`](./assets/real-pets/photos/editorial/home-768.webp) | 官网氛围图 | 768×512 | 72.5 KB | 官网氛围图：平板/窄屏居家主视觉 |
 | [`assets/real-pets/photos/editorial/night.webp`](./assets/real-pets/photos/editorial/night.webp) | 官网氛围图 | 1008×672 | 42.7 KB | 官网氛围图：夜间温柔守护氛围 |
 | [`assets/real-pets/photos/editorial/snowball-observation.webp`](./assets/real-pets/photos/editorial/snowball-observation.webp) | 官网氛围图 | 1200×800 | 88.8 KB | 官网氛围图：细心观察与照护记录氛围 |
+
+## 六、高清居家宠物底片 B-roll（assets/b-roll/，13 条无字无水印纯环境音）
+
+| 文件路径 | 规格类型 | 分辨率 / 时长 | 大小 | 画面内容与分镜建议 |
+| --- | --- | --- | ---: | --- |
+| [`assets/b-roll/01-morning-stretch-16x9.mp4`](./assets/b-roll/01-morning-stretch-16x9.mp4) | 横屏 16:9 底片 | 1920×1080 · 7.9s | 5.42 MB | 清晨阳光地毯幼犬伸懒腰（无字无水印纯环境音，适合开场唤醒镜头） |
+| [`assets/b-roll/02-window-farewell-16x9.mp4`](./assets/b-roll/02-window-farewell-16x9.mp4) | 横屏 16:9 底片 | 1920×1080 · 7.9s | 4.19 MB | 出门十分钟窗边悄悄目送（适合“上班惦记家里毛孩子”情绪钩子） |
+| [`assets/b-roll/03-cat-curious-cup-9x16.mp4`](./assets/b-roll/03-cat-curious-cup-9x16.mp4) | 竖屏 9:16 底片 | 1080×1920 · 7.9s | 6.00 MB | 橘猫茶几轻触玻璃杯（适合抓拍瞬间 / 竖屏防拆家钩子） |
+| [`assets/b-roll/04-towel-shake-corgi-9x16.mp4`](./assets/b-roll/04-towel-shake-corgi-9x16.mp4) | 竖屏 9:16 底片 | 1080×1920 · 7.9s | 5.74 MB | 浴后暖白毛巾柯基抖毛（适合每日可爱高光快剪） |
+| [`assets/b-roll/05-rainy-sofa-duo-16x9.mp4`](./assets/b-roll/05-rainy-sofa-duo-16x9.mp4) | 横屏 16:9 底片 | 1920×1080 · 7.9s | 3.99 MB | 雨天暖灯沙发猫狗双宠互动（适合多宠陪伴与高光概念） |
+| [`assets/b-roll/06-belly-up-nap-9x16.mp4`](./assets/b-roll/06-belly-up-nap-9x16.mp4) | 竖屏 9:16 底片 | 1080×1920 · 7.9s | 3.91 MB | 奶油地毯肚皮朝天酣睡（适合“独处也很安心”守护段） |
+| [`assets/b-roll/07-window-seat-cat-nap-9x16.mp4`](./assets/b-roll/07-window-seat-cat-nap-9x16.mp4) | 竖屏 9:16 底片 | 1080×1920 · 7.9s | 3.98 MB | 午后飘窗橘猫逆光蜷睡（适合温情日常或转场空镜） |
+| [`assets/b-roll/08-night-lamp-waiting-16x9.mp4`](./assets/b-roll/08-night-lamp-waiting-16x9.mp4) | 横屏 16:9 底片 | 1920×1080 · 7.9s | 3.72 MB | 夜灯客厅猫狗安静守望门廊（适合片尾温柔收束） |
+| [`assets/b-roll/09-door-welcome-16x9.mp4`](./assets/b-roll/09-door-welcome-16x9.mp4) | 横屏 16:9 底片 | 1920×1080 · 7.9s | 4.85 MB | 下班开门毛孩子热情迎接（适合片尾治愈转场） |
+| [`assets/b-roll/10-afternoon-nap-9x16.mp4`](./assets/b-roll/10-afternoon-nap-9x16.mp4) | 竖屏 9:16 底片 | 1080×1920 · 7.9s | 3.46 MB | 午后安静小憩时光（适合竖屏节奏缓冲） |
+| [`assets/b-roll/11-door-click-rush-16x9.mp4`](./assets/b-roll/11-door-click-rush-16x9.mp4) | 横屏 16:9 底片 | 1920×1080 · 8.0s | 7.00 MB | 听见门锁声立刻奔向门口（强动作节奏开场钩子） |
+| [`assets/b-roll/12-cat-cup-closeup-16x9.mp4`](./assets/b-roll/12-cat-cup-closeup-16x9.mp4) | 横屏 16:9 底片 | 1920×1080 · 8.0s | 6.77 MB | 猫咪水杯近景特写（适合高光抓拍与饮水照护引出） |
+| [`assets/b-roll/13-cozy-reunion-16x9.mp4`](./assets/b-roll/13-cozy-reunion-16x9.mp4) | 横屏 16:9 底片 | 1920×1080 · 8.0s | 7.07 MB | 傍晚回家温暖团聚（适合全片情感落点与片尾） |
+
+## 七、过往宣传片参考样片（assets/reference-cuts/，5 条）
+
+| 文件路径 | 类型 | 分辨率 / 时长 | 大小 | 参考说明 |
+| --- | --- | --- | ---: | --- |
+| [`assets/reference-cuts/ref-promo-zh-16x9.mp4`](./assets/reference-cuts/ref-promo-zh-16x9.mp4) | 中文横屏样片 | 1920×1080 · 19.0s | 13.37 MB | 过往 WatchPaw 中文横屏成片（16:9），仅供剪辑节奏对照；2.0 正片请突出星云管家与长期记忆 |
+| [`assets/reference-cuts/ref-promo-zh-9x16.mp4`](./assets/reference-cuts/ref-promo-zh-9x16.mp4) | 中文竖屏样片 | 1080×1920 · 16.0s | 10.14 MB | 过往 WatchPaw 中文竖屏成片（9:16），供短视频起手节奏参考 |
+| [`assets/reference-cuts/ref-old-phone-en-9x16.mp4`](./assets/reference-cuts/ref-old-phone-en-9x16.mp4) | 英文竖屏样片 | 1080×1920 · 24.0s | 7.64 MB | “旧手机变宠物摄像头”单点卖点示范，可参考双端交互切入方式 |
+| [`assets/reference-cuts/ref-check-in-en-9x16.mp4`](./assets/reference-cuts/ref-check-in-en-9x16.mp4) | 英文竖屏样片 | 1080×1920 · 14.0s | 4.77 MB | “出门随时查看宠物状态”短平快演示参考 |
+| [`assets/reference-cuts/ref-two-pets-care-en-9x16.mp4`](./assets/reference-cuts/ref-two-pets-care-en-9x16.mp4) | 英文竖屏样片 | 1080×1920 · 16.0s | 4.28 MB | “双宠档案与今日照护”节奏参考 |

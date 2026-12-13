@@ -23,9 +23,11 @@
 - 节奏与气质：克制、轻盈、物理缓动与大量留白，类似 Apple / Linear 的精致生活美学产品片；禁止廉价霓虹光效、密集参数弹窗和生硬的说明书口吻。
 - 可直接调用的仓库素材：
   - 交互原型：`interactive-demo/WATCHPAW-Nebula.html`（可离线录高帧交互）、`interactive-demo/preview.mp4`
+  - 高清居家宠物底片（无字无水印纯环境音）：`assets/b-roll/01-morning-stretch-16x9.mp4` ~ `13-cozy-reunion-16x9.mp4`
   - 2.0 实机录屏：`assets/ui-2.0/recordings/01-nebula-butler.mp4`、`02-long-term-memory.mp4`、`03-expense-followup.mp4`、`04-watchpaw-demo-15s.mp4`
   - 2.0 界面截图：`assets/ui-2.0/screenshots/01-nebula-home.png` ~ `07-care-calendar.webp`
   - 实拍与氛围图：`assets/real-pets/clips/pet-clip-01.mp4` ~ `06.mp4`、`assets/real-pets/photos/`
+  - 过往成片节奏参考：`assets/reference-cuts/ref-promo-zh-16x9.mp4` ~ `ref-two-pets-care-en-9x16.mp4`
 
 ## 三、文案与声音纪律
 - 面向真实养宠用户说话，严禁出现任何工程或内部术语（如系统架构、模型名称、接口与协议术语、测试指标、分辨率标注或“AI 生成”等）。
