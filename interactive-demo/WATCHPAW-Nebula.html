@@ -1,0 +1,1621 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <title>WatchPaw · 猫咪管家</title>
+  <style>:root {
+  color-scheme: light;
+  --paper: #fbf9f7;
+  --text: #28222e;
+  --muted: #766f7b;
+  --accent: #f43f5e;
+  --surface: #fffefb;
+  --soft: #f3efec;
+  --focus: #963249;
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+  font-synthesis: none;
+  text-rendering: optimizeLegibility;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+* { box-sizing: border-box; }
+html { min-width: 280px; min-height: 100%; background: var(--paper); }
+body { min-width: 280px; min-height: 100svh; margin: 0; color: var(--text); background: var(--paper); }
+button, textarea { font: inherit; }
+button { -webkit-tap-highlight-color: transparent; }
+.butler {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  max-width: 820px;
+  min-height: 100svh;
+  margin-inline: auto;
+  padding: max(env(safe-area-inset-top), 14px) 22px max(env(safe-area-inset-bottom), 18px);
+}
+.topbar { display:flex; align-items:center; justify-content:space-between; gap:16px; min-height:46px; }
+.wordmark { display:flex; align-items:center; gap:10px; min-width:0; }
+.brand-icon { display:block; width:34px; height:34px; flex:none; border-radius:10px; object-fit:cover; }
+.wordmark-copy { display:grid; gap:1px; }
+.wordmark-copy strong { font-size:14px; font-weight:700; letter-spacing:-.015em; }
+.wordmark-copy span { color:var(--muted); font-size:11px; }
+.private-note { color:#8a838b; font-size:12px; }
+.empty-state { display:flex; flex-direction:column; align-items:center; width:100%; margin:auto 0 0; padding:6px 0 24px; text-align:center; }
+.sky { position:relative; width:min(100%, 580px); height:clamp(210px, 45svh, 382px); flex:none; }
+#sky { display:block; width:100%; height:100%; }
+#hits { position:absolute; inset:0; pointer-events:none; }
+#hits > button { pointer-events:auto; }
+.greeting { display:grid; gap:8px; margin-top:0; }
+h1 { margin:0; font-size:clamp(23px, 6vw, 28px); line-height:1.3; letter-spacing:-.04em; font-weight:700; }
+.greeting p { margin:0; color:var(--muted); font-size:14px; line-height:1.55; }
+.featured { display:flex; flex-direction:column; align-items:center; gap:10px; margin-top:18px; }
+.sample {
+  --accent: #f43f5e;
+  display:inline-flex; align-items:center; justify-content:center; gap:9px;
+  min-height:46px; max-width:min(100%, 440px); padding:4px 15px 4px 8px;
+  border:0; border-radius:999px; color:var(--text); background:transparent;
+  font-size:14px; font-weight:550; line-height:1.35; cursor:pointer;
+  transition:background-color .2s ease, box-shadow .3s ease, transform .2s ease;
+}
+.sample:hover { background:rgba(40,34,46,.035); }
+.sample:active { transform:scale(.985); }
+.sample.glow { background:var(--surface); box-shadow:0 4px 20px color-mix(in srgb, var(--accent), transparent 87%); }
+.sample-mark { display:grid; place-items:center; width:32px; height:32px; flex:none; overflow:hidden; border-radius:10px; color:var(--accent); background:color-mix(in srgb, var(--accent), white 91%); }
+.sample-mark img { display:block; width:25px; height:25px; object-fit:contain; }
+#label { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+.chevron { width:14px; height:14px; flex:none; fill:none; stroke:currentColor; stroke-width:1.6; opacity:.48; }
+.all-questions { min-height:40px; padding:4px 9px; border:0; border-radius:8px; color:#6f6871; background:transparent; font-size:12px; cursor:pointer; }
+.all-questions:hover,.close:hover { background:rgba(40,34,46,.045); }
+.composer-area { width:100%; margin-top:auto; }
+.composer { display:flex; align-items:flex-end; gap:8px; width:100%; min-height:58px; padding:6px 6px 6px 15px; border-radius:19px; background:var(--surface); box-shadow:0 1px 0 rgba(54,45,64,.04), 0 0 0 1px rgba(54,45,64,.075); transition:background-color .18s ease,box-shadow .2s ease; }
+.composer:focus-within { background:#fffdfa; box-shadow:0 1px 0 rgba(54,45,64,.04),0 0 0 1px rgba(54,45,64,.09),0 5px 18px rgba(54,45,64,.035); }
+.composer:has(#draft:focus-visible) { box-shadow:0 0 0 2px rgba(150,50,73,.42),0 5px 18px rgba(54,45,64,.035); }
+#draft { display:block; width:100%; min-width:0; max-height:112px; min-height:42px; resize:none; padding:10px 0; border:0; outline:none; color:var(--text); background:transparent; font-size:16px; line-height:22px; }
+#draft::placeholder { color:#837d85; opacity:1; }
+.clear { display:grid; place-items:center; width:44px; height:44px; flex:none; padding:0; border:0; border-radius:13px; color:#817a82; background:transparent; cursor:pointer; }
+.clear:hover { color:var(--text); background:var(--soft); }
+.clear svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-linecap:round; stroke-linejoin:round; stroke-width:1.6; }
+.composer-hint { margin:8px 3px 0; color:#8a848b; font-size:11px; line-height:1.5; }
+button:focus-visible { outline:2px solid var(--focus); outline-offset:3px; }
+.sr-only { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }
+#questions { width:min(500px, calc(100vw - 28px)); max-width:none; max-height:min(74svh, 620px); overflow:auto; padding:18px 18px 20px; border:0; border-radius:22px; color:var(--text); background:var(--surface); box-shadow:0 14px 44px rgba(40,34,46,.15); }
+#questions::backdrop { background:rgba(40,34,46,.24); }
+.dialog-head { position:sticky; top:-18px; display:flex; align-items:center; justify-content:space-between; gap:12px; padding:5px 0 12px; background:var(--surface); }
+.dialog-head h2 { margin:0; font-size:17px; line-height:1.4; }
+.close { display:grid; place-items:center; width:40px; height:40px; flex:none; padding:0; border:0; border-radius:12px; color:#736d75; background:transparent; font-size:25px; cursor:pointer; }
+.question-list { display:grid; gap:2px; }
+#list input[type="search"] {
+  position:sticky;
+  top:45px;
+  z-index:1;
+  display:block;
+  width:100%;
+  min-height:46px;
+  margin:0 0 4px;
+  padding:0 12px;
+  border:0;
+  border-radius:12px;
+  outline:none;
+  color:var(--text);
+  background:#f5f2ef;
+  font-size:16px;
+}
+#list input[type="search"]::placeholder { color:#837d85; opacity:1; }
+#list input[type="search"]:focus-visible { outline:0; box-shadow:0 0 0 2px rgba(150,50,73,.3); }
+#list input[type="search"]::-webkit-search-cancel-button { filter:grayscale(1); opacity:.48; cursor:pointer; }
+.question-list button:focus-visible { outline:2px solid var(--focus); outline-offset:2px; }
+.question-list:empty + .empty-list { display:block; }
+.question-list:not(:empty) + .empty-list { display:none; }
+.question-list button { display:flex; align-items:center; gap:12px; width:100%; min-height:48px; padding:6px 9px; border:0; border-radius:12px; color:var(--text); background:transparent; text-align:left; font-size:14px; cursor:pointer; }
+.question-list button:hover { background:#f5f2ef; }
+.question-list button img { width:27px; height:27px; flex:none; object-fit:contain; }
+.empty-list { display:none; margin:12px 2px 4px; color:var(--muted); font-size:13px; }
+@media (min-width: 720px) {
+  .butler { padding: max(env(safe-area-inset-top), 18px) 32px max(env(safe-area-inset-bottom), 24px); }
+  .topbar { min-height:50px; }
+  .empty-state { padding-block:12px 28px; }
+  .sky { height:clamp(300px, 45svh, 390px); }
+  .featured { margin-top:22px; }
+  .composer-area { width:min(100%, 740px); align-self:center; }
+}
+@media (max-height: 620px) {
+  .butler { padding-top:max(env(safe-area-inset-top), 10px); padding-bottom:max(env(safe-area-inset-bottom), 12px); }
+  .empty-state { padding-block:0 10px; }
+  .sky { height:clamp(220px, 41svh, 235px); }
+  .greeting { gap:5px; }
+  .featured { gap:4px; margin-top:8px; }
+}
+@media (max-width: 360px) {
+  .butler { padding-inline:17px; }
+  .sky { height:clamp(220px, 41svh, 235px); }
+  .greeting p { font-size:13px; }
+  .featured { margin-top:11px; }
+  .composer { padding-left:12px; }
+}
+@media (prefers-reduced-motion: reduce) { *,*::before,*::after { scroll-behavior:auto !important; transition:none !important; } }
+@media (forced-colors: active) { button:focus-visible,#draft:focus-visible { outline-color:Highlight; } }
+</style>
+</head>
+<body>
+  <main class="butler" aria-label="WatchPaw 猫咪管家空对话">
+    <header class="topbar">
+      <div class="wordmark">
+        <img class="brand-icon" src="data:image/png;base64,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" alt="" width="34" height="34">
+        <span class="wordmark-copy"><strong>WatchPaw</strong><span>猫咪管家</span></span>
+      </div>
+      <span class="private-note">离线预览</span>
+    </header>
+
+    <section class="empty-state" aria-labelledby="greeting">
+      <div class="sky" id="stage" aria-label="猫咪功能推荐">
+        <canvas id="sky" aria-hidden="true"></canvas>
+        <div id="hits" aria-label="推荐功能"></div>
+      </div>
+      <div class="greeting">
+        <h1 id="greeting">今天「糯米」怎么样？</h1>
+        <p>选一个照护话题，或直接问猫咪管家</p>
+      </div>
+      <div class="featured">
+        <button id="sample" class="sample" type="button" aria-label="填入当前推荐问题">
+          <span class="sample-mark"><img id="sampleIcon" alt="" hidden></span>
+          <span id="label">看看最近的体重变化</span>
+          <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg>
+        </button>
+        <button id="all" class="all-questions" type="button">查看全部照护问题</button>
+      </div>
+    </section>
+
+    <section class="composer-area" aria-label="给猫咪管家的消息">
+      <div class="composer">
+        <label class="sr-only" for="draft">给管家发消息</label>
+        <textarea id="draft" rows="1" maxlength="4000" placeholder="给管家发消息" spellcheck="false"></textarea>
+        <button id="clear" class="clear" type="button" aria-label="清空草稿" title="清空草稿">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7h15M9 7V4.5h6V7m2.8 0-.8 12.5H7L6.2 7m3.6 4v5m4.4-5v5"/></svg>
+        </button>
+      </div>
+      <p class="composer-hint">选择问题只会填入草稿，不会发送</p>
+    </section>
+  </main>
+
+  <p id="status" class="sr-only" aria-live="polite" aria-atomic="true"></p>
+  <dialog id="questions" aria-labelledby="questionsTitle">
+    <header class="dialog-head">
+      <h2 id="questionsTitle">猫咪照护问题</h2>
+      <button id="close" class="close" type="button" aria-label="关闭">×</button>
+    </header>
+    <div id="list" class="question-list"></div>
+    <p id="empty" class="empty-list">照护问题加载后会显示在这里</p>
+  </dialog>
+
+  <script>
+/* App Nebula motion renderer.
+ * Copyright 2026 wangzan101 · Apache-2.0 · Mika v0.1.53.
+ * Adapted from docs/design/prototypes/2026-11-30-empty-chat-nebula.html (mode F).
+ * https://github.com/wangzan101/Mika
+ * Upstream commit: 4ae8751b440686ed470c4bac8e496531c2f8cc5c
+ * Independent edits: DOM API, rescaling, reduced-motion and lifecycle handling.
+ * WATCHPAW hand-off adaptation 2026-12-12: center mark, warm light,
+ * idle freeze, local hit boxes and larger controls for a 12-item mobile demo.
+ * See ../SOURCES.md and ../licenses/ for attributions and license.
+ */
+(() => {
+  'use strict';
+  const TAU = 6.283, GOLDEN_ANGLE = 2.39996;
+  const BASE_RADIUS = 132, BASE_WIDTH = 390, BASE_HEIGHT = 420, TILT = 0.42, INTRO_MS = 3600;
+  const clamp = (n, lo, hi) => Math.max(lo, Math.min(hi, n));
+  const lerp = (a, b, t) => a + (b - a) * t;
+  const smoothOut = t => 1 - Math.pow(1 - t, 3);
+
+  function channels(value) {
+    const c = String(value || '').trim();
+    let m = /^#([\da-f])([\da-f])([\da-f])$/i.exec(c);
+    if (m) return [1,2,3].map(i => parseInt(m[i] + m[i], 16));
+    m = /^#([\da-f]{2})([\da-f]{2})([\da-f]{2})$/i.exec(c);
+    if (m) return [1,2,3].map(i => parseInt(m[i], 16));
+    m = /^rgba?\(\s*([\d.]+)\s*,\s*([\d.]+)\s*,\s*([\d.]+)/i.exec(c);
+    return m ? [1,2,3].map(i => clamp(Number(m[i]), 0, 255)) : [111,128,222];
+  }
+  function roundedSquare(ctx, x, y, w, r) {
+    const l = x - w/2, t = y - w/2;
+    ctx.beginPath();
+    if (ctx.roundRect) { ctx.roundRect(l,t,w,w,r); return; }
+    r = Math.min(r,w/2);
+    ctx.moveTo(l+r,t); ctx.arcTo(l+w,t,l+w,t+w,r); ctx.arcTo(l+w,t+w,l,t+w,r);
+    ctx.arcTo(l,t+w,l,t,r); ctx.arcTo(l,t,l+w,t,r); ctx.closePath();
+  }
+
+  function createMikaNebula(canvas, sourceItems, options = {}) {
+    if (!(canvas instanceof HTMLCanvasElement)) throw new TypeError('Expected a canvas element');
+    const ctx = canvas.getContext('2d', {alpha:true});
+    if (!ctx) throw new Error('Canvas 2D is unavailable');
+
+    let width=1, height=1, dpr=1, fit=1, radius=BASE_RADIUS;
+    let angle=.6, breath=0, frameTime=performance.now(), raf=0, wait=400;
+    let introRemaining=INTRO_MS, beam=null, focused=!!options.focused, reduced=!!options.reduced;
+    let disposed=false, hidden=document.hidden, featureCursor=0;
+    const featured=Array.isArray(options.featured)?options.featured.slice(0,3).map(String):[];
+    const normalInterval=Number.isFinite(options.interval)?Math.max(0,options.interval):null;
+    const nodes=[], imageEntries=new Set(), cached=[];
+    const center = new Image();
+    center.onload = () => { if (!disposed && !hidden) drawStatic(); };
+    center.src = 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSIyNTYiIGhlaWdodD0iMjU2IiB2aWV3Qm94PSIwIDAgNjQgNjQiIGNsYXNzPSIgc2VsZWN0LW5vbmUgb3ZlcmZsb3ctdmlzaWJsZSIgYXJpYS1oaWRkZW49InRydWUiPjxlbGxpcHNlIGN4PSIzMiIgY3k9IjU2IiByeD0iMTgiIHJ5PSI0IiBmaWxsPSJyZ2JhKDE4MCwgMTIwLCA3NSwgMC4xOCkiPjwvZWxsaXBzZT48ZyBjbGFzcz0id3AtcGV0LXRhaWwtaWRsZSI+PHBhdGggZD0iTTE4IDQ2IEM4IDQ0LCA2IDMxLCAxMyAyNiBDMTYgMjQsIDE5IDI2LCAxNyAyOSBDMTMgMzMsIDE0IDQwLCAyMCA0MiIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjRTc5QjU4IiBzdHJva2Utd2lkdGg9IjQuNSIgc3Ryb2tlLWxpbmVjYXA9InJvdW5kIj48L3BhdGg+PC9nPjxnIGNsYXNzPSJ3cC1wZXQtYm9keS1pZGxlIj48ZWxsaXBzZSBjeD0iMzIiIGN5PSI0NSIgcng9IjE0IiByeT0iMTAiIGZpbGw9IiNGRkY0RTQiIHN0cm9rZT0iI0M5N0U0MiIgc3Ryb2tlLXdpZHRoPSIxLjgiPjwvZWxsaXBzZT48ZWxsaXBzZSBjeD0iMzIiIGN5PSI0NiIgcng9IjcuNSIgcnk9IjYiIGZpbGw9IiNGRkZCRjUiPjwvZWxsaXBzZT48ZyBjbGFzcz0id3AtcGV0LWVhci1pZGxlIj48cGF0aCBkPSJNMjAgMjYgTDE3IDEyIEwyOCAxOSBaIiBmaWxsPSIjRjVDNjhDIiBzdHJva2U9IiNDOTdFNDIiIHN0cm9rZS13aWR0aD0iMS44IiBzdHJva2UtbGluZWpvaW49InJvdW5kIj48L3BhdGg+PHBhdGggZD0iTTIxIDIzIEwxOS41IDE1LjUgTDI1LjUgMTkuNSBaIiBmaWxsPSIjRjI5Qjg3Ij48L3BhdGg+PC9nPjxnIGNsYXNzPSJ3cC1wZXQtZWFyLWlkbGUiPjxwYXRoIGQ9Ik00NCAyNiBMNDcgMTIgTDM2IDE5IFoiIGZpbGw9IiNGNUM2OEMiIHN0cm9rZT0iI0M5N0U0MiIgc3Ryb2tlLXdpZHRoPSIxLjgiIHN0cm9rZS1saW5lam9pbj0icm91bmQiPjwvcGF0aD48cGF0aCBkPSJNNDMgMjMgTDQ0LjUgMTUuNSBMMzguNSAxOS41IFoiIGZpbGw9IiNGMjlCODciPjwvcGF0aD48L2c+PGVsbGlwc2UgY3g9IjMyIiBjeT0iMjgiIHJ4PSIxNSIgcnk9IjEyLjUiIGZpbGw9IiNGRkY1RTYiIHN0cm9rZT0iI0M5N0U0MiIgc3Ryb2tlLXdpZHRoPSIxLjgiPjwvZWxsaXBzZT48ZyBzdHJva2U9IiNFNzlCNTgiIHN0cm9rZS13aWR0aD0iMS43IiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxsaW5lIHgxPSIyOSIgeTE9IjE3LjUiIHgyPSIyOS41IiB5Mj0iMjAuNSI+PC9saW5lPjxsaW5lIHgxPSIzMiIgeTE9IjE2LjgiIHgyPSIzMiIgeTI9IjIwLjUiPjwvbGluZT48bGluZSB4MT0iMzUiIHkxPSIxNy41IiB4Mj0iMzQuNSIgeTI9IjIwLjUiPjwvbGluZT48L2c+PGVsbGlwc2UgY3g9IjIyIiBjeT0iMzEuNSIgcng9IjIuNiIgcnk9IjEuNSIgZmlsbD0iI0YyOUI4NyIgb3BhY2l0eT0iMC42NSI+PC9lbGxpcHNlPjxlbGxpcHNlIGN4PSI0MiIgY3k9IjMxLjUiIHJ4PSIyLjYiIHJ5PSIxLjUiIGZpbGw9IiNGMjlCODciIG9wYWNpdHk9IjAuNjUiPjwvZWxsaXBzZT48ZyBjbGFzcz0id3AtcGV0LWV5ZS1ibGluayI+PGNpcmNsZSBjeD0iMjYiIGN5PSIyNy4yIiByPSIyLjMiIGZpbGw9IiMzRTI3MUMiPjwvY2lyY2xlPjxjaXJjbGUgY3g9IjM4IiBjeT0iMjcuMiIgcj0iMi4zIiBmaWxsPSIjM0UyNzFDIj48L2NpcmNsZT48Y2lyY2xlIGN4PSIyNi44IiBjeT0iMjYuMyIgcj0iMC44NSIgZmlsbD0iI0ZGRkZGRiI+PC9jaXJjbGU+PGNpcmNsZSBjeD0iMzguOCIgY3k9IjI2LjMiIHI9IjAuODUiIGZpbGw9IiNGRkZGRkYiPjwvY2lyY2xlPjwvZz48Zz48cG9seWdvbiBwb2ludHM9IjMwLjUsMzAuNSAzMy41LDMwLjUgMzIsMzIuMiIgZmlsbD0iI0U4NkY1MSI+PC9wb2x5Z29uPjxwYXRoIGQ9Ik0yOSAzMy4yIFEzMC41IDM0LjggMzIgMzMgUTMzLjUgMzQuOCAzNSAzMy4yIiBmaWxsPSJub25lIiBzdHJva2U9IiM2QTQzMkQiIHN0cm9rZS13aWR0aD0iMS40IiBzdHJva2UtbGluZWNhcD0icm91bmQiPjwvcGF0aD48ZyBzdHJva2U9IiNCODdFNTIiIHN0cm9rZS13aWR0aD0iMS4xIiBzdHJva2UtbGluZWNhcD0icm91bmQiPjxsaW5lIHgxPSIxNSIgeTE9IjI5LjUiIHgyPSIyMCIgeTI9IjMwLjIiPjwvbGluZT48bGluZSB4MT0iMTUuNSIgeTE9IjMyLjUiIHgyPSIyMCIgeTI9IjMyLjIiPjwvbGluZT48bGluZSB4MT0iNDQiIHkxPSIzMC4yIiB4Mj0iNDkiIHkyPSIyOS41Ij48L2xpbmU+PGxpbmUgeDE9IjQ0IiB5MT0iMzIuMiIgeDI9IjQ4LjUiIHkyPSIzMi41Ij48L2xpbmU+PC9nPjwvZz48ZWxsaXBzZSBjeD0iMjUiIGN5PSI1MiIgcng9IjMuOCIgcnk9IjIuNSIgZmlsbD0iI0ZGRjhFRSIgc3Ryb2tlPSIjQzk3RTQyIiBzdHJva2Utd2lkdGg9IjEuNSI+PC9lbGxpcHNlPjxnIGNsYXNzPSIiPjxlbGxpcHNlIGN4PSIzOSIgY3k9IjUyIiByeD0iMy44IiByeT0iMi41IiBmaWxsPSIjRkZGOEVFIiBzdHJva2U9IiNDOTdFNDIiIHN0cm9rZS13aWR0aD0iMS41Ij48L2VsbGlwc2U+PC9nPjwvZz48L3N2Zz4=';
+    const rand = Math.random;
+    const stars = Array.from({ length: 70 }, () => { const u = rand() * 2 - 1, t = rand() * 6.283, rr = Math.sqrt(1 - u * u), k = 1.15 + rand() * .45; return { x: Math.cos(t) * rr * k, y: u * k, z: Math.sin(t) * rr * k, size: rand() * 1.2 + .3, tw: rand() * 6.28 }; });
+    const safeCall=(fn,...args)=>{if(typeof fn==='function'){try{fn(...args);}catch(e){queueMicrotask(()=>{throw e;});}}};
+
+    function resize() {
+      if(disposed)return;
+      const rect=canvas.getBoundingClientRect();
+      width=Math.max(1,rect.width||canvas.clientWidth||BASE_WIDTH);
+      height=Math.max(1,rect.height||canvas.clientHeight||BASE_HEIGHT);
+      dpr=clamp(window.devicePixelRatio||1,1,3);
+      const pw=Math.max(1,Math.round(width*dpr)), ph=Math.max(1,Math.round(height*dpr));
+      if(canvas.width!==pw||canvas.height!==ph){canvas.width=pw;canvas.height=ph;}
+      ctx.setTransform(dpr,0,0,dpr,0,0);
+      // At desktop widths scale all original dimensions by one factor.
+      // The projection, aspect ratio, times and depth ordering stay unchanged.
+      const maxScale=clamp(Number(options.desktopScale)||1,1,1.65);
+      fit=Math.min(maxScale,width/BASE_WIDTH,height/BASE_HEIGHT);
+      radius=BASE_RADIUS*fit;
+      if(!hidden){if(reduced)drawStatic();else requestFrame();}
+    }
+
+    function loadImage(node) {
+      const src=String(node.item.iconSrc||'').trim(); if(!src)return;
+      let url;
+      try{url=new URL(src,document.baseURI);}catch{return;}
+      const here=new URL(document.baseURI);
+      if(url.protocol!=='data:'&&url.origin!==here.origin)return;
+      const image=new Image(), entry={image}; imageEntries.add(entry); node.image=image;
+      image.onload=()=>{
+        if(disposed||!image.naturalWidth||!image.naturalHeight)return;
+        try{
+          // Upstream makes the muted layer square and draws the image at
+          // native aspect. This matters for rectangular platform marks.
+          const w=clamp(image.naturalWidth,1,1024);
+          const gray=Object.assign(document.createElement('canvas'), {width:w,height:w});
+          const g=gray.getContext('2d');
+          if(g){g.filter='saturate(.55) contrast(.98) brightness(1.04)';g.drawImage(image,0,0,w,image.naturalHeight*w/image.naturalWidth);node.grayImage=gray;}
+        }catch{node.grayImage=image;}
+        if(!hidden){if(reduced)drawStatic();else requestFrame();}
+      };
+      image.onerror=()=>{node.image=null;node.grayImage=null;if(!hidden){if(reduced)drawStatic();else requestFrame();}};
+      image.src=url.href;
+    }
+
+    function setItems(items) {
+      nodes.length=0;
+      imageEntries.forEach(e=>{e.image.onload=null;e.image.onerror=null;e.image.removeAttribute('src');});
+      imageEntries.clear(); beam=null; featureCursor=0;
+      const valid=Array.isArray(items)?items.filter(x=>x&&x.id!=null):[];
+      if(!valid.length){cached.length=0;wait=Infinity;drawStatic();safeCall(options.onProject,[]);return;}
+      const count=valid.length;
+      for(let i=0;i<count;i++){
+        const item=valid[i], y=1-(i+.5)*2/count, r=Math.sqrt(Math.max(0,1-y*y)), t=i*GOLDEN_ANGLE;
+        const node={item,id:String(item.id),x:Math.cos(t)*r,y,z:Math.sin(t)*r,open:0,ripple:0,reveal:0,rise:false,image:null,grayImage:null};
+        nodes.push(node); loadImage(node);
+      }
+      angle=.6; breath=0; introRemaining=INTRO_MS; wait=400; featureCursor=0;
+      if(reduced)enterReduced();else{frameTime=performance.now();requestFrame();}
+    }
+
+    function project() {
+      const ca=Math.cos(angle),sa=Math.sin(angle),ct=Math.cos(TILT),st=Math.sin(TILT);
+      const cx=width/2,cy=height/2-6*fit;
+      cached.length=0;
+      for(const node of nodes){
+        const x=node.x*ca+node.z*sa, rz=-node.x*sa+node.z*ca;
+        const z=node.y*st+rz*ct,depth=(z+1)/2;
+        let y=node.y*ct-rz*st;
+        // Bend only the section of a projected orbit that would pass through the
+        // face. Keep the side fixed through each crossing. The same points drive
+        // the beam, touch selection and the keyboard focus targets.
+        if(Math.abs(x)<.69 && Math.abs(y)<.58){
+          const side=node.y*ct - Math.sign(rz)*Math.hypot(node.x,node.z)*st > 0 ? 1 : -1;
+          const edge=.485*(1-(x/.69)**2);
+          const smooth=Math.max(0,.065-Math.abs(side*y-edge));
+          y=side*(Math.max(side*y,edge)+smooth*smooth/(4*.065));
+        }
+        cached.push({node,id:node.id,x:cx+x*radius,y:cy+y*radius,z,s:.58+.5*depth,depth});
+      }
+      cached.sort((a,b)=>a.z-b.z);
+      safeCall(options.onProject,cached.map(({id,x,y,z,s})=>({id,x,y,z,s})));
+      return cached;
+    }
+    function rotate(x,y,z){
+      const ca=Math.cos(angle),sa=Math.sin(angle),ct=Math.cos(TILT),st=Math.sin(TILT);
+      const rx=x*ca+z*sa, rz=-x*sa+z*ca, ry=y*ct-rz*st;
+      return {x:rx,y:ry,z:y*st+rz*ct};
+    }
+
+    function drawBackground(positions) {
+      const cx=width/2,cy=height/2-6*fit;
+      const base=ctx.createRadialGradient(cx,cy,10*fit,cx,cy,radius*1.5);
+      base.addColorStop(0,'rgba(244,149,103,.086)');base.addColorStop(1,'rgba(244,149,103,0)');
+      ctx.fillStyle=base;ctx.fillRect(0,0,width,height);
+      for(const p of positions){
+        if(p.node.open<.02)continue;
+        const g=ctx.createRadialGradient(p.x,p.y,0,p.x,p.y,90*p.s*fit),c=channels(p.node.item.accent).join(',');
+        g.addColorStop(0,'rgba('+c+','+(.16*p.node.open)+')');g.addColorStop(1,'rgba('+c+',0)');
+        ctx.fillStyle=g;ctx.fillRect(p.x-100*fit,p.y-100*fit,200*fit,200*fit);
+      }
+      for(const star of stars){
+        const q=rotate(star.x,star.y,star.z);if(q.z<-.2)continue;
+        const a=(.25+.5*(q.z+1)/2)*(.6+.4*Math.sin(breath*1.3+star.tw));
+        ctx.fillStyle='rgba(90,90,110,'+(a*.45)+')';
+        ctx.beginPath();ctx.arc(cx+q.x*radius,cy+q.y*radius,star.size*fit,0,TAU);ctx.fill();
+      }
+      ctx.strokeStyle='rgba(0,0,0,.05)';ctx.lineWidth=fit;
+      [1,1.28].forEach(k=>{ctx.beginPath();ctx.ellipse(cx,cy,radius*k,radius*k*Math.sin(TILT)*1.05,0,0,TAU);ctx.stroke();});
+    }
+
+    // The sample uses the app's idle PetIllustration, with no household data.
+    function drawCenter(cx,cy) {
+      const w=88*fit;
+      if (!center.complete || !center.naturalWidth) return;
+      ctx.drawImage(center,cx-w/2,cy-w/2,w,w);
+    }
+
+    function drawFallback(node,x,y,w,alpha) {
+      const c=channels(node.item.accent),label=Array.from(String(node.item.app||node.item.label||'?')).slice(0,2).join('')||'?';
+      ctx.save();ctx.globalAlpha=alpha;ctx.fillStyle='#d6d6d2';roundedSquare(ctx,x,y,w,w*.27);ctx.fill();
+      ctx.globalAlpha=alpha*.82;ctx.fillStyle='rgb('+c.join(',')+')';roundedSquare(ctx,x,y,w*.78,w*.22);ctx.fill();
+      if(w>=28*fit){ctx.globalAlpha=alpha;ctx.fillStyle='#fff';ctx.font='600 '+Math.max(9,12*fit)+'px -apple-system, BlinkMacSystemFont, sans-serif';ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(label,x,y+.5*fit,w*.72);}
+      ctx.restore();
+    }
+
+    function drawNode(p) {
+      const n=p.node,o=n.open,w=42*fit*p.s,r=w*.27,a=Math.min(1,lerp(.35,1,p.depth)+o*.3);
+      const l=p.x-w/2,t=p.y-w/2,img=n.image?.complete&&n.image.naturalWidth?n.image:null,gimg=n.grayImage||img;
+      ctx.save();ctx.globalAlpha=a;
+      if(p.z<-.35)ctx.filter='blur('+((-p.z-.35)*2.2*fit).toFixed(1)+'px)';
+      if(n.ripple>0){ctx.strokeStyle=String(n.item.accent||'#7180de');ctx.globalAlpha=n.ripple*.6;ctx.lineWidth=1.5*fit;roundedSquare(ctx,p.x,p.y,w+(1-n.ripple)*34*fit,r+6*fit);ctx.stroke();ctx.globalAlpha=a;}
+      if(o>.05){ctx.shadowColor=String(n.item.accent||'#7180de');ctx.shadowBlur=18*o*fit;ctx.shadowOffsetY=3*o*fit;}
+      else{ctx.shadowColor='rgba(0,0,0,.10)';ctx.shadowBlur=6*fit;ctx.shadowOffsetY=2*fit;}
+      roundedSquare(ctx,p.x,p.y,w,r);ctx.fillStyle='#e6e6e2';ctx.fill();
+      ctx.shadowColor='transparent';ctx.shadowBlur=0;ctx.shadowOffsetY=0;
+      ctx.save();roundedSquare(ctx,p.x,p.y,w,r);ctx.clip();
+      if(img){
+        if(o<.98){ctx.globalAlpha=a*.90;ctx.drawImage(gimg,l,t,w,w);ctx.globalAlpha=a*.12;ctx.fillStyle='#fff';ctx.fillRect(l,t,w,w);}
+        if(o>.02){
+          const reveal=1-Math.pow(1-n.reveal,3),cut=t+w*(1-reveal);
+          ctx.save();ctx.beginPath();ctx.rect(l,cut,w,w);ctx.clip();ctx.globalAlpha=a*o;ctx.drawImage(img,l,t,w,w);ctx.restore();
+          if(reveal<1){const edge=ctx.createLinearGradient(0,cut-5*fit,0,cut+3*fit);edge.addColorStop(0,'rgba(255,255,255,0)');edge.addColorStop(.6,'rgba(255,255,255,.95)');edge.addColorStop(1,'rgba(255,255,255,0)');ctx.globalAlpha=a;ctx.fillStyle=edge;ctx.fillRect(l,cut-5*fit,w,8*fit);}
+        }
+      }else drawFallback(n,p.x,p.y,w,a);
+      ctx.globalAlpha=a*(1-o*.6);ctx.strokeStyle='rgba(0,0,0,.06)';ctx.lineWidth=fit;roundedSquare(ctx,p.x,p.y,w-fit,r);ctx.stroke();
+      ctx.restore();ctx.restore();
+    }
+
+    function drawBeam(positions) {
+      if(!beam)return;
+      const p=positions.find(x=>x.node===beam.node);if(!p)return;
+      const x0=width/2,y0=height/2-6*fit,dx=p.x-x0,dy=p.y-y0,len=Math.hypot(dx,dy)||1;
+      const cx=x0+dx/2-dy/len*34*fit*beam.side,cy=y0+dy/2+dx/len*34*fit*beam.side;
+      const t1=smoothOut(beam.t),t0=Math.max(0,t1-.45);
+      const at=t=>[(1-t)**2*x0+2*(1-t)*t*cx+t*t*p.x,(1-t)**2*y0+2*(1-t)*t*cy+t*t*p.y];
+      const color=String(beam.node.item.accent||'#7180de');
+      for(let i=0;i<22;i++){const a=lerp(t0,t1,i/22),b=lerp(t0,t1,(i+1)/22),[x1,y1]=at(a),[x2,y2]=at(b);ctx.strokeStyle=color;ctx.globalAlpha=i/22*.85;ctx.lineWidth=(.6+1.6*i/22)*fit;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();}
+      ctx.globalAlpha=1;const [hx,hy]=at(t1),g=ctx.createRadialGradient(hx,hy,0,hx,hy,10*fit);
+      g.addColorStop(0,color);g.addColorStop(1,'rgba(0,0,0,0)');ctx.fillStyle=g;ctx.beginPath();ctx.arc(hx,hy,10*fit,0,TAU);ctx.fill();
+      ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(hx,hy,2*fit,0,TAU);ctx.fill();
+    }
+
+    function drawFrame(){
+      const ps=project();ctx.clearRect(0,0,width,height);drawBackground(ps);
+      ps.filter(p=>p.z<0).forEach(drawNode);drawCenter(width/2,height/2-6*fit);
+      if(beam)drawBeam(ps);ps.filter(p=>p.z>=0).forEach(drawNode);
+    }
+    function drawStatic(){if(disposed)return;const ps=project();ctx.clearRect(0,0,width,height);drawBackground(ps);ps.filter(p=>p.z<0).forEach(drawNode);drawCenter(width/2,height/2-6*fit);ps.filter(p=>p.z>=0).forEach(drawNode);}
+    function requestFrame(){if(!disposed&&!hidden&&!reduced&&!raf)raf=requestAnimationFrame(step);}
+
+    function scheduleNext(beamFeatured){
+      if(disposed||reduced||hidden||focused){wait=Infinity;return;}
+      if(beamFeatured || featureCursor<featured.length){wait=2800;return;}
+      wait=normalInterval==null?(2200+rand()*1200)*1.8:normalInterval;
+    }
+    function autoNode(intro){
+      const candidates=cached.filter(p=>p.z>(intro?-.1:.15)&&p.node.open<.15);
+      return candidates.length?candidates[Math.floor(rand()*candidates.length)].node:null;
+    }
+    function launch(intro){
+      let node=null,fast=false;
+      if(intro){node=autoNode(true);fast=true;}
+      else if(featureCursor<featured.length)node=nodes.find(n=>n.id===featured[featureCursor])||null;
+      else node=autoNode(false);
+      if(!node){if(!intro&&featureCursor<featured.length)featureCursor++;wait=600;return;}
+      beam={node,t:0,fast,side:rand()<.5?-1:1,manual:false,notify:!fast};
+    }
+    function scheduleAfterArrival(fast,beamFeatured){
+      if(fast&&introRemaining>0&&!focused&&!reduced&&!hidden){wait=120;return;}
+      if(fast&&featureCursor<featured.length&&!focused&&!reduced&&!hidden){wait=200;return;}
+      scheduleNext(beamFeatured);
+    }
+    function arrive(){
+      if(!beam)return;
+      const b=beam;beam=null;b.node.open=1;b.node.reveal=0;b.node.ripple=1;b.node.rise=false;
+      const isFeatured = !b.fast && !b.manual && featureCursor<featured.length;
+      if(isFeatured) featureCursor++;
+      if(b.notify&&!b.fast)safeCall(options.onArrive,b.node.id);
+      scheduleAfterArrival(b.fast,isFeatured);
+    }
+    function startBeam(node,{fast=false,manual=false,notify=true}={}){
+      beam={node,t:0,fast,manual,notify,side:rand()<.5?-1:1};
+      if(reduced)arrive();else if(!hidden)requestFrame();
+    }
+
+    function step(now){
+      raf=0;if(disposed||hidden||reduced)return;
+      const dt=Math.min(48,Math.max(0,now-frameTime));frameTime=now;
+      const intro=introRemaining>0;
+      if(intro)introRemaining=Math.max(0,introRemaining-dt);
+      // F decelerates into the quiet phase after the 3.6 s entrance.
+      const spin = focused ? 0 : intro ? .00030*(.35+.65*introRemaining/INTRO_MS) : .00012*.45;
+      angle+=dt*spin;breath+=dt*.0016;
+      if(!focused){wait-=dt;if(!beam&&wait<=0)launch(intro);}
+      nodes.forEach(n=>{
+        if(n.rise){n.open=Math.min(.9,n.open+dt/900);if(n.open>=.9)n.rise=false;}
+        else if(n.open>0&&(!beam||beam.node!==n))n.open=Math.max(0,n.open-dt*.00016);
+        if(n.ripple>0)n.ripple=Math.max(0,n.ripple-dt*.0011);
+        if(n.open>0&&n.reveal<1)n.reveal=Math.min(1,n.reveal+dt/520);
+        if(n.open===0)n.reveal=0;
+      });
+      if(beam){beam.t+=dt/(beam.fast?520:900);if(beam.t>=1)arrive();}
+      drawFrame();
+      if (!focused || beam || nodes.some(n=>n.ripple>0)) requestFrame();
+    }
+
+    function enterReduced(){
+      if(raf)cancelAnimationFrame(raf);raf=0;beam=null;
+      nodes.forEach(n=>{n.open=0;n.reveal=0;n.ripple=0;n.rise=false;});
+      if(nodes[0]){nodes[0].open=1;nodes[0].reveal=1;safeCall(options.onArrive,nodes[0].id);}
+      drawStatic();
+    }
+    function setFocused(value){
+      focused=Boolean(value);frameTime=performance.now();
+      if (focused && beam && !beam.manual) beam=null;
+      if(focused&&!beam)wait=Infinity;else if(!focused&&!beam&&!reduced)wait=1200;
+      if(!focused&&!hidden&&!reduced)requestFrame();
+    }
+    function setReduced(value){
+      const next=Boolean(value);if(next===reduced)return;reduced=next;
+      if(reduced)enterReduced();
+      else{nodes.forEach(n=>{n.open=0;n.reveal=0;n.ripple=0;});introRemaining=0;wait=1200;if(!hidden){if(reduced)drawStatic();else requestFrame();}}
+    }
+    function uniqueTarget(id){
+      const found=cached.filter(p=>p.id===String(id)).sort((a,b)=>b.z-a.z);
+      return found.length?found[0].node:null;
+    }
+    function highlight(id){
+      const node=uniqueTarget(id);if(!node)return false;
+      if(reduced){nodes.forEach(n=>{if(n!==node)n.open=0;});node.open=1;node.reveal=1;node.ripple=0;safeCall(options.onArrive,node.id);drawStatic();}
+      else startBeam(node,{manual:true,notify:true});
+      return true;
+    }
+    function hit(x,y){
+      // Prefer the visible mark, then the closest point in a 44px touch area.
+      // Do not redirect taps through the center portrait to an obscured icon.
+      const centerTap=Math.hypot(x-width/2,y-(height/2-6*fit)) < 31*fit;
+      let pick=null, nearest=Infinity;
+      for (let i=cached.length-1;i>=0;i--){
+        const p=cached[i];
+        if (p.z<0 && centerTap) continue;
+        const dx=Math.abs(x-p.x),dy=Math.abs(y-p.y);
+        const half=21*fit*p.s;
+        if (dx<=half && dy<=half) return p.id;
+        const d=dx*dx+dy*dy;
+        if (dx<=22 && dy<=22 && d<nearest){ nearest=d; pick=p.id; }
+      }
+      return pick;
+    }
+    function positions(){return cached.map(({id,x,y,z,s})=>({id,x,y,z,s}));}
+    function handleVisibility(){
+      hidden=document.hidden;
+      if(hidden){if(raf)cancelAnimationFrame(raf);raf=0;}
+      else if(!reduced){frameTime=performance.now();requestFrame();}else drawStatic();
+    }
+    function destroy(){
+      if(disposed)return;disposed=true;center.onload=null;if(raf)cancelAnimationFrame(raf);raf=0;
+      observer?.disconnect();window.removeEventListener('resize',resize);
+      document.removeEventListener('visibilitychange',handleVisibility);
+      imageEntries.forEach(e=>{e.image.onload=null;e.image.onerror=null;e.image.removeAttribute('src');});
+      imageEntries.clear();nodes.length=0;cached.length=0;ctx.clearRect(0,0,width,height);
+    }
+
+    const observer=typeof ResizeObserver!=='undefined'?new ResizeObserver(resize):null;
+    const mediaQuery=typeof matchMedia==='function'?matchMedia('(prefers-reduced-motion: reduce)'):null;
+    if(observer)observer.observe(canvas);else window.addEventListener('resize',resize);
+    document.addEventListener('visibilitychange',handleVisibility);
+    resize();
+    if(mediaQuery?.matches&&!reduced)reduced=true;
+
+    setItems(sourceItems);
+
+    return Object.freeze({destroy,setFocused,setReduced,highlight,hit,positions,setItems});
+  }
+
+  window.createMikaNebula=createMikaNebula;
+})();
+
+</script>
+  <script>
+// Local snapshot of WATCHPAW’s bilingual question bank. No private pet data.
+window.WATCHPAW_QUESTIONS = [
+  {
+    "id": "water",
+    "app": "饮水",
+    "label": "帮我整理最近的饮水记录",
+    "prompt": "帮我整理最近的饮水记录",
+    "accent": "#3996cf",
+    "iconSrc": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4OCIgaGVpZ2h0PSI4OCIgdmlld0JveD0iMCAwIDg4IDg4Ij48cmVjdCB3aWR0aD0iODgiIGhlaWdodD0iODgiIHJ4PSIyNCIgZmlsbD0iIzM5OTZjZiIvPjxzdmcgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB3aWR0aD0iNTgiIGhlaWdodD0iNTgiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjEuOTUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgY2xhc3M9Imx1Y2lkZSBsdWNpZGUtZHJvcGxldCIgYXJpYS1oaWRkZW49InRydWUiIHg9IjE1IiB5PSIxNSI+PHBhdGggZD0iTTEyIDIyYTcgNyAwIDAgMCA3LTdjMC0yLTEtMy45LTMtNS41cy0zLjUtNC00LTYuNWMtLjUgMi41LTIgNC45LTQgNi41QzYgMTEuMSA1IDEzIDUgMTVhNyA3IDAgMCAwIDcgN3oiPjwvcGF0aD48L3N2Zz48L3N2Zz4=",
+    "questions": [
+      {
+        "zh": "帮我整理最近的饮水记录",
+        "en": "Summarize recent water intake"
+      },
+      {
+        "zh": "最近有记过喝水量吗？",
+        "en": "Did I log any water measurements recently?"
+      },
+      {
+        "zh": "多只宠物共用水碗怎么记录？",
+        "en": "How should I log water from a shared bowl?"
+      },
+      {
+        "zh": "饮水区到访能算喝了多少吗？",
+        "en": "Can water bowl visits tell me how much my pet drank?"
+      },
+      {
+        "zh": "我怎么记录每天的饮水量？",
+        "en": "How can I log daily water intake?"
+      }
+    ]
+  },
+  {
+    "id": "weight",
+    "app": "体重",
+    "label": "帮我看看最近的体重记录",
+    "prompt": "帮我看看最近的体重记录",
+    "accent": "#b46f9c",
+    "iconSrc": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4OCIgaGVpZ2h0PSI4OCIgdmlld0JveD0iMCAwIDg4IDg4Ij48cmVjdCB3aWR0aD0iODgiIGhlaWdodD0iODgiIHJ4PSIyNCIgZmlsbD0iI2I0NmY5YyIvPjxzdmcgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB3aWR0aD0iNTgiIGhlaWdodD0iNTgiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjEuOTUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgY2xhc3M9Imx1Y2lkZSBsdWNpZGUtc2NhbGUiIGFyaWEtaGlkZGVuPSJ0cnVlIiB4PSIxNSIgeT0iMTUiPjxwYXRoIGQ9Ik0xMiAzdjE4Ij48L3BhdGg+PHBhdGggZD0ibTE5IDggMyA4YTUgNSAwIDAgMS02IDB6VjciPjwvcGF0aD48cGF0aCBkPSJNMyA3aDFhMTcgMTcgMCAwIDAgOC0yIDE3IDE3IDAgMCAwIDggMmgxIj48L3BhdGg+PHBhdGggZD0ibTUgOCAzIDhhNSA1IDAgMCAxLTYgMHpWNyI+PC9wYXRoPjxwYXRoIGQ9Ik03IDIxaDEwIj48L3BhdGg+PC9zdmc+PC9zdmc+",
+    "questions": [
+      {
+        "zh": "帮我看看最近的体重记录",
+        "en": "Review my pet’s recent weight"
+      },
+      {
+        "zh": "最近一次称重是多少？",
+        "en": "What was my pet’s last recorded weight?"
+      },
+      {
+        "zh": "体重有变化吗？",
+        "en": "Has my pet’s recorded weight changed?"
+      },
+      {
+        "zh": "给我看最近几次称重",
+        "en": "Show me the latest weigh-ins"
+      },
+      {
+        "zh": "我之前记录了哪些体重？",
+        "en": "Which weights have I logged?"
+      }
+    ]
+  },
+  {
+    "id": "care",
+    "app": "照护日程",
+    "label": "最近有哪些照护事项？",
+    "prompt": "最近有哪些照护事项？",
+    "accent": "#dc7165",
+    "iconSrc": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4OCIgaGVpZ2h0PSI4OCIgdmlld0JveD0iMCAwIDg4IDg4Ij48cmVjdCB3aWR0aD0iODgiIGhlaWdodD0iODgiIHJ4PSIyNCIgZmlsbD0iI2RjNzE2NSIvPjxzdmcgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB3aWR0aD0iNTgiIGhlaWdodD0iNTgiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjEuOTUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgY2xhc3M9Imx1Y2lkZSBsdWNpZGUtY2FsZW5kYXItaGVhcnQiIGFyaWEtaGlkZGVuPSJ0cnVlIiB4PSIxNSIgeT0iMTUiPjxwYXRoIGQ9Ik0xMi4xMjcgMjJINWEyIDIgMCAwIDEtMi0yVjZhMiAyIDAgMCAxIDItMmgxNGEyIDIgMCAwIDEgMiAydjUuMTI1Ij48L3BhdGg+PHBhdGggZD0iTTE0LjYyIDE4LjhBMi4yNSAyLjI1IDAgMSAxIDE4IDE1LjgzNmEyLjI1IDIuMjUgMCAxIDEgMy4zOCAyLjk2NmwtMi42MjYgMi44NTZhLjk5OC45OTggMCAwIDEtMS41MDcgMHoiPjwvcGF0aD48cGF0aCBkPSJNMTYgMnY0Ij48L3BhdGg+PHBhdGggZD0iTTMgMTBoMTgiPjwvcGF0aD48cGF0aCBkPSJNOCAydjQiPjwvcGF0aD48L3N2Zz48L3N2Zz4=",
+    "questions": [
+      {
+        "zh": "最近有哪些照护事项？",
+        "en": "What care tasks are coming up?"
+      },
+      {
+        "zh": "有没有逾期的照护提醒？",
+        "en": "Are any care tasks overdue?"
+      },
+      {
+        "zh": "接下来一个月有何照护安排？",
+        "en": "What care is scheduled in the next month?"
+      },
+      {
+        "zh": "有哪些照护事项还没完成？",
+        "en": "Which care tasks are still open?"
+      },
+      {
+        "zh": "在哪里添加照护提醒？",
+        "en": "Where do I add a care reminder?"
+      }
+    ]
+  },
+  {
+    "id": "foodTransition",
+    "app": "换粮",
+    "label": "换粮怎么过渡？",
+    "prompt": "换粮怎么过渡？",
+    "accent": "#c39144",
+    "iconSrc": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4OCIgaGVpZ2h0PSI4OCIgdmlld0JveD0iMCAwIDg4IDg4Ij48cmVjdCB3aWR0aD0iODgiIGhlaWdodD0iODgiIHJ4PSIyNCIgZmlsbD0iI2MzOTE0NCIvPjxzdmcgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB3aWR0aD0iNTgiIGhlaWdodD0iNTgiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjEuOTUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgY2xhc3M9Imx1Y2lkZSBsdWNpZGUtd2hlYXQiIGFyaWEtaGlkZGVuPSJ0cnVlIiB4PSIxNSIgeT0iMTUiPjxwYXRoIGQ9Ik0yIDIyIDE2IDgiPjwvcGF0aD48cGF0aCBkPSJNMy40NyAxMi41MyA1IDExbDEuNTMgMS41M2EzLjUgMy41IDAgMCAxIDAgNC45NEw1IDE5bC0xLjUzLTEuNTNhMy41IDMuNSAwIDAgMSAwLTQuOTRaIj48L3BhdGg+PHBhdGggZD0iTTcuNDcgOC41MyA5IDdsMS41MyAxLjUzYTMuNSAzLjUgMCAwIDEgMCA0Ljk0TDkgMTVsLTEuNTMtMS41M2EzLjUgMy41IDAgMCAxIDAtNC45NFoiPjwvcGF0aD48cGF0aCBkPSJNMTEuNDcgNC41MyAxMyAzbDEuNTMgMS41M2EzLjUgMy41IDAgMCAxIDAgNC45NEwxMyAxMWwtMS41My0xLjUzYTMuNSAzLjUgMCAwIDEgMC00Ljk0WiI+PC9wYXRoPjxwYXRoIGQ9Ik0yMCAyaDJ2MmE0IDQgMCAwIDEtNCA0aC0yVjZhNCA0IDAgMCAxIDQtNFoiPjwvcGF0aD48cGF0aCBkPSJNMTEuNDcgMTcuNDcgMTMgMTlsLTEuNTMgMS41M2EzLjUgMy41IDAgMCAxLTQuOTQgMEw1IDE5bDEuNTMtMS41M2EzLjUgMy41IDAgMCAxIDQuOTQgMFoiPjwvcGF0aD48cGF0aCBkPSJNMTUuNDcgMTMuNDcgMTcgMTVsLTEuNTMgMS41M2EzLjUgMy41IDAgMCAxLTQuOTQgMEw5IDE1bDEuNTMtMS41M2EzLjUgMy41IDAgMCAxIDQuOTQgMFoiPjwvcGF0aD48cGF0aCBkPSJNMTkuNDcgOS40NyAyMSAxMWwtMS41MyAxLjUzYTMuNSAzLjUgMCAwIDEtNC45NCAwTDEzIDExbDEuNTMtMS41M2EzLjUgMy41IDAgMCAxIDQuOTQgMFoiPjwvcGF0aD48L3N2Zz48L3N2Zz4=",
+    "questions": [
+      {
+        "zh": "换粮怎么过渡？",
+        "en": "How should I switch pet food?"
+      },
+      {
+        "zh": "第一次换粮要分几天？",
+        "en": "How many days should a food transition take?"
+      },
+      {
+        "zh": "第一天换粮放多少新粮？",
+        "en": "How much new food should I start with on day one?"
+      },
+      {
+        "zh": "换粮期间我该留意什么？",
+        "en": "What should I watch for while switching food?"
+      },
+      {
+        "zh": "猫不爱吃新粮，怎么过渡？",
+        "en": "How can I transition food for a cat that dislikes the new food?"
+      }
+    ]
+  },
+  {
+    "id": "highlights",
+    "app": "高光相册",
+    "label": "高光视频在哪里查看？",
+    "prompt": "高光视频在哪里查看？",
+    "accent": "#8871c9",
+    "iconSrc": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4OCIgaGVpZ2h0PSI4OCIgdmlld0JveD0iMCAwIDg4IDg4Ij48cmVjdCB3aWR0aD0iODgiIGhlaWdodD0iODgiIHJ4PSIyNCIgZmlsbD0iIzg4NzFjOSIvPjxzdmcgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB3aWR0aD0iNTgiIGhlaWdodD0iNTgiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjEuOTUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgY2xhc3M9Imx1Y2lkZSBsdWNpZGUtY2xhcHBlcmJvYXJkIiBhcmlhLWhpZGRlbj0idHJ1ZSIgeD0iMTUiIHk9IjE1Ij48cGF0aCBkPSJNMjAuMiA2IDMgMTFsLS45LTIuNGMtLjMtMS4xLjMtMi4yIDEuMy0yLjVsMTMuNS00YzEuMS0uMyAyLjIuMyAyLjUgMS4zWiI+PC9wYXRoPjxwYXRoIGQ9Im02LjIgNS4zIDMuMSAzLjkiPjwvcGF0aD48cGF0aCBkPSJtMTIuNCAzLjQgMy4xIDQiPjwvcGF0aD48cGF0aCBkPSJNMyAxMWgxOHY4YTIgMiAwIDAgMS0yIDJINWEyIDIgMCAwIDEtMi0yWiI+PC9wYXRoPjwvc3ZnPjwvc3ZnPg==",
+    "questions": [
+      {
+        "zh": "高光视频在哪里查看？",
+        "en": "Where can I find my highlight videos?"
+      },
+      {
+        "zh": "怎么找到我家宠物的高光片段？",
+        "en": "How do I find my pet’s highlight clips?"
+      },
+      {
+        "zh": "高光照片能不能另外做成卡片？",
+        "en": "Can I turn a highlight into a card?"
+      },
+      {
+        "zh": "高光时刻能做成表情包吗？",
+        "en": "Can I turn a highlight into a sticker?"
+      },
+      {
+        "zh": "高光相册怎么打开？",
+        "en": "How do I open the Highlights album?"
+      }
+    ]
+  },
+  {
+    "id": "expense",
+    "app": "记账",
+    "label": "怎么给宠物记账？",
+    "prompt": "怎么给宠物记账？",
+    "accent": "#bc7443",
+    "iconSrc": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4OCIgaGVpZ2h0PSI4OCIgdmlld0JveD0iMCAwIDg4IDg4Ij48cmVjdCB3aWR0aD0iODgiIGhlaWdodD0iODgiIHJ4PSIyNCIgZmlsbD0iI2JjNzQ0MyIvPjxzdmcgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB3aWR0aD0iNTgiIGhlaWdodD0iNTgiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjEuOTUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgY2xhc3M9Imx1Y2lkZSBsdWNpZGUtd2FsbGV0IiBhcmlhLWhpZGRlbj0idHJ1ZSIgeD0iMTUiIHk9IjE1Ij48cGF0aCBkPSJNMTkgN1Y0YTEgMSAwIDAgMC0xLTFINWEyIDIgMCAwIDAgMCA0aDE1YTEgMSAwIDAgMSAxIDF2NGgtM2EyIDIgMCAwIDAgMCA0aDNhMSAxIDAgMCAwIDEtMXYtMmExIDEgMCAwIDAtMS0xIj48L3BhdGg+PHBhdGggZD0iTTMgNXYxNGEyIDIgMCAwIDAgMiAyaDE1YTEgMSAwIDAgMCAxLTF2LTQiPjwvcGF0aD48L3N2Zz48L3N2Zz4=",
+    "questions": [
+      {
+        "zh": "怎么给宠物记账？",
+        "en": "How do I log pet expenses?"
+      },
+      {
+        "zh": "买宠物粮怎么记一笔？",
+        "en": "How do I log a pet food purchase?"
+      },
+      {
+        "zh": "在哪修改之前记的费用？",
+        "en": "Where can I edit a past pet expense?"
+      },
+      {
+        "zh": "怎么给管家说一笔宠物支出？",
+        "en": "What do I tell the Butler to log a purchase?"
+      },
+      {
+        "zh": "宠物花销记到哪里去了？",
+        "en": "Where do saved pet expenses appear?"
+      }
+    ]
+  },
+  {
+    "id": "feeding",
+    "app": "喂食",
+    "label": "帮我整理最近的饮食记录",
+    "prompt": "帮我整理最近的饮食记录",
+    "accent": "#439f96",
+    "iconSrc": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4OCIgaGVpZ2h0PSI4OCIgdmlld0JveD0iMCAwIDg4IDg4Ij48cmVjdCB3aWR0aD0iODgiIGhlaWdodD0iODgiIHJ4PSIyNCIgZmlsbD0iIzQzOWY5NiIvPjxzdmcgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB3aWR0aD0iNTgiIGhlaWdodD0iNTgiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjEuOTUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgY2xhc3M9Imx1Y2lkZSBsdWNpZGUtZmlzaCIgYXJpYS1oaWRkZW49InRydWUiIHg9IjE1IiB5PSIxNSI+PHBhdGggZD0iTTYuNSAxMmMuOTQtMy40NiA0Ljk0LTYgOC41LTYgMy41NiAwIDYuMDYgMi41NCA3IDYtLjk0IDMuNDctMy40NCA2LTcgNnMtNy41Ni0yLjUzLTguNS02WiI+PC9wYXRoPjxwYXRoIGQ9Ik0xOCAxMnYuNSI+PC9wYXRoPjxwYXRoIGQ9Ik0xNiAxNy45M2E5Ljc3IDkuNzcgMCAwIDEgMC0xMS44NiI+PC9wYXRoPjxwYXRoIGQ9Ik03IDEwLjY3QzcgOCA1LjU4IDUuOTcgMi43MyA1LjVjLTEgMS41LTEgNSAuMjMgNi41LTEuMjQgMS41LTEuMjQgNS0uMjMgNi41QzUuNTggMTguMDMgNyAxNiA3IDEzLjMzIj48L3BhdGg+PHBhdGggZD0iTTEwLjQ2IDcuMjZDMTAuMiA1Ljg4IDkuMTcgNC4yNCA4IDNoNS44YTIgMiAwIDAgMSAxLjk4IDEuNjdsLjIzIDEuNCI+PC9wYXRoPjxwYXRoIGQ9Im0xNi4wMSAxNy45My0uMjMgMS40QTIgMiAwIDAgMSAxMy44IDIxSDkuNWE1Ljk2IDUuOTYgMCAwIDAgMS40OS0zLjk4Ij48L3BhdGg+PC9zdmc+PC9zdmc+",
+    "questions": [
+      {
+        "zh": "帮我整理最近的饮食记录",
+        "en": "Summarize recent feeding notes"
+      },
+      {
+        "zh": "档案里写了它平时吃什么吗？",
+        "en": "What food is listed in my pet’s profile?"
+      },
+      {
+        "zh": "最近成长记录记过喂食吗？",
+        "en": "Did I log any recent meals in the journal?"
+      },
+      {
+        "zh": "怎么记每天吃了多少？",
+        "en": "How can I log how much my pet eats?"
+      },
+      {
+        "zh": "上次记录的食物是什么？",
+        "en": "What did I last log about my pet’s food?"
+      }
+    ]
+  },
+  {
+    "id": "play",
+    "app": "陪玩",
+    "label": "有哪些在家能玩的宠物游戏？",
+    "prompt": "有哪些在家能玩的宠物游戏？",
+    "accent": "#e1874a",
+    "iconSrc": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4OCIgaGVpZ2h0PSI4OCIgdmlld0JveD0iMCAwIDg4IDg4Ij48cmVjdCB3aWR0aD0iODgiIGhlaWdodD0iODgiIHJ4PSIyNCIgZmlsbD0iI2UxODc0YSIvPjxzdmcgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB3aWR0aD0iNTgiIGhlaWdodD0iNTgiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjEuOTUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgY2xhc3M9Imx1Y2lkZSBsdWNpZGUtdm9sbGV5YmFsbCIgYXJpYS1oaWRkZW49InRydWUiIHg9IjE1IiB5PSIxNSI+PHBhdGggZD0iTTExLjEgNy4xYTE2LjU1IDE2LjU1IDAgMCAxIDEwLjkgNCI+PC9wYXRoPjxwYXRoIGQ9Ik0xMiAxMmExMi42IDEyLjYgMCAwIDEtOC43IDUiPjwvcGF0aD48cGF0aCBkPSJNMTYuOCAxMy42YTE2LjU1IDE2LjU1IDAgMCAxLTkgNy41Ij48L3BhdGg+PHBhdGggZD0iTTIwLjcgMTdhMTIuOCAxMi44IDAgMCAwLTguNy01IDEzLjMgMTMuMyAwIDAgMSAwLTEwIj48L3BhdGg+PHBhdGggZD0iTTYuMyAzLjhhMTYuNTUgMTYuNTUgMCAwIDAgMS45IDExLjUiPjwvcGF0aD48Y2lyY2xlIGN4PSIxMiIgY3k9IjEyIiByPSIxMCI+PC9jaXJjbGU+PC9zdmc+PC9zdmc+",
+    "questions": [
+      {
+        "zh": "有哪些在家能玩的宠物游戏？",
+        "en": "Suggest games we can play indoors"
+      },
+      {
+        "zh": "下雨的时候在家怎么玩？",
+        "en": "What can we play indoors on a rainy day?"
+      },
+      {
+        "zh": "只有几分钟，能怎么陪它玩？",
+        "en": "How can I play with my pet when I only have a few minutes?"
+      },
+      {
+        "zh": "怎么用平时的粮做找食游戏？",
+        "en": "How can I set up a game with regular food?"
+      },
+      {
+        "zh": "屋里有什么简单的找玩具游戏？",
+        "en": "What is an easy indoor toy game?"
+      }
+    ]
+  },
+  {
+    "id": "grooming",
+    "app": "换毛和梳理",
+    "label": "怎么记录换毛和梳毛情况？",
+    "prompt": "怎么记录换毛和梳毛情况？",
+    "accent": "#bc7998",
+    "iconSrc": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4OCIgaGVpZ2h0PSI4OCIgdmlld0JveD0iMCAwIDg4IDg4Ij48cmVjdCB3aWR0aD0iODgiIGhlaWdodD0iODgiIHJ4PSIyNCIgZmlsbD0iI2JjNzk5OCIvPjxzdmcgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB3aWR0aD0iNTgiIGhlaWdodD0iNTgiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjEuOTUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgY2xhc3M9Imx1Y2lkZSBsdWNpZGUtYnJ1c2giIGFyaWEtaGlkZGVuPSJ0cnVlIiB4PSIxNSIgeT0iMTUiPjxwYXRoIGQ9Im0xMSAxMCAzIDMiPjwvcGF0aD48cGF0aCBkPSJNNi41IDIxQTMuNSAzLjUgMCAxIDAgMyAxNy41YTIuNjIgMi42MiAwIDAgMS0uNzA4IDEuNzkyQTEgMSAwIDAgMCAzIDIxeiI+PC9wYXRoPjxwYXRoIGQ9Ik05Ljk2OSAxNy4wMzEgMjEuMzc4IDUuNjI0YTEgMSAwIDAgMC0zLjAwMi0zLjAwMkw2Ljk2NyAxNC4wMzEiPjwvcGF0aD48L3N2Zz48L3N2Zz4=",
+    "questions": [
+      {
+        "zh": "怎么记录换毛和梳毛情况？",
+        "en": "How can I track shedding and brushing?"
+      },
+      {
+        "zh": "梳毛记哪些项目比较好？",
+        "en": "What details should I log after brushing?"
+      },
+      {
+        "zh": "怎么比较每周掉毛的变化？",
+        "en": "How can I compare shedding week by week?"
+      },
+      {
+        "zh": "给我一个掉毛记录模板",
+        "en": "Give me a template for a shedding log"
+      },
+      {
+        "zh": "记录换毛要一起拍照吗？",
+        "en": "Should I take photos when logging shedding?"
+      }
+    ]
+  },
+  {
+    "id": "activity",
+    "app": "活动片段",
+    "label": "帮我回顾最近的活动记录",
+    "prompt": "帮我回顾最近的活动记录",
+    "accent": "#5784d6",
+    "iconSrc": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4OCIgaGVpZ2h0PSI4OCIgdmlld0JveD0iMCAwIDg4IDg4Ij48cmVjdCB3aWR0aD0iODgiIGhlaWdodD0iODgiIHJ4PSIyNCIgZmlsbD0iIzU3ODRkNiIvPjxzdmcgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB3aWR0aD0iNTgiIGhlaWdodD0iNTgiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjEuOTUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgY2xhc3M9Imx1Y2lkZSBsdWNpZGUtYWN0aXZpdHkiIGFyaWEtaGlkZGVuPSJ0cnVlIiB4PSIxNSIgeT0iMTUiPjxwYXRoIGQ9Ik0yMiAxMmgtMi40OGEyIDIgMCAwIDAtMS45MyAxLjQ2bC0yLjM1IDguMzZhLjI1LjI1IDAgMCAxLS40OCAwTDkuMjQgMi4xOGEuMjUuMjUgMCAwIDAtLjQ4IDBsLTIuMzUgOC4zNkEyIDIgMCAwIDEgNC40OSAxMkgyIj48L3BhdGg+PC9zdmc+PC9zdmc+",
+    "questions": [
+      {
+        "zh": "帮我回顾最近的活动记录",
+        "en": "Review my pet’s recent activity"
+      },
+      {
+        "zh": "它有什么归档的监控片段？",
+        "en": "Which camera clips are linked to this pet?"
+      },
+      {
+        "zh": "整理最近拍到它活动的片段",
+        "en": "List recently saved clips of my pet moving"
+      },
+      {
+        "zh": "没有片段时怎么记录活动？",
+        "en": "How can I log activity when there are no clips?"
+      },
+      {
+        "zh": "最近有哪些片段已归到它的档案？",
+        "en": "Which recent clips were saved to this pet’s profile?"
+      }
+    ]
+  },
+  {
+    "id": "card",
+    "app": "宠物卡片",
+    "label": "帮我做一张宠物名片",
+    "prompt": "帮我做一张宠物名片",
+    "accent": "#7e82c8",
+    "iconSrc": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4OCIgaGVpZ2h0PSI4OCIgdmlld0JveD0iMCAwIDg4IDg4Ij48cmVjdCB3aWR0aD0iODgiIGhlaWdodD0iODgiIHJ4PSIyNCIgZmlsbD0iIzdlODJjOCIvPjxzdmcgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB3aWR0aD0iNTgiIGhlaWdodD0iNTgiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjEuOTUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgY2xhc3M9Imx1Y2lkZSBsdWNpZGUtaWQtY2FyZCIgYXJpYS1oaWRkZW49InRydWUiIHg9IjE1IiB5PSIxNSI+PHBhdGggZD0iTTE2IDEwaDIiPjwvcGF0aD48cGF0aCBkPSJNMTYgMTRoMiI+PC9wYXRoPjxwYXRoIGQ9Ik02LjE3IDE1YTMgMyAwIDAgMSA1LjY2IDAiPjwvcGF0aD48Y2lyY2xlIGN4PSI5IiBjeT0iMTEiIHI9IjIiPjwvY2lyY2xlPjxyZWN0IHg9IjIiIHk9IjUiIHdpZHRoPSIyMCIgaGVpZ2h0PSIxNCIgcng9IjIiPjwvcmVjdD48L3N2Zz48L3N2Zz4=",
+    "questions": [
+      {
+        "zh": "帮我做一张宠物名片",
+        "en": "Make a profile card for my pet"
+      },
+      {
+        "zh": "帮我做一张生日卡",
+        "en": "Make a birthday card for my pet"
+      },
+      {
+        "zh": "帮我制作一张到家纪念卡",
+        "en": "Create a gotcha day card for my pet"
+      },
+      {
+        "zh": "生成一张宠物领养纪念卡",
+        "en": "Generate an adoption keepsake card for my pet"
+      },
+      {
+        "zh": "帮我设计一张宠物名片",
+        "en": "Design a pet profile card"
+      }
+    ]
+  },
+  {
+    "id": "stickers",
+    "app": "表情包制作",
+    "label": "宠物表情包从哪里打开？",
+    "prompt": "宠物表情包从哪里打开？",
+    "accent": "#da6d87",
+    "iconSrc": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4OCIgaGVpZ2h0PSI4OCIgdmlld0JveD0iMCAwIDg4IDg4Ij48cmVjdCB3aWR0aD0iODgiIGhlaWdodD0iODgiIHJ4PSIyNCIgZmlsbD0iI2RhNmQ4NyIvPjxzdmcgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB3aWR0aD0iNTgiIGhlaWdodD0iNTgiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjEuOTUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgY2xhc3M9Imx1Y2lkZSBsdWNpZGUtc3RpY2tlciIgYXJpYS1oaWRkZW49InRydWUiIHg9IjE1IiB5PSIxNSI+PHBhdGggZD0iTTIxIDlhMi40IDIuNCAwIDAgMC0uNzA2LTEuNzA2bC0zLjU4OC0zLjU4OEEyLjQgMi40IDAgMCAwIDE1IDNINWEyIDIgMCAwIDAtMiAydjE0YTIgMiAwIDAgMCAyIDJoMTRhMiAyIDAgMCAwIDItMnoiPjwvcGF0aD48cGF0aCBkPSJNMTUgM3Y1YTEgMSAwIDAgMCAxIDFoNSI+PC9wYXRoPjxwYXRoIGQ9Ik04IDEzaC4wMSI+PC9wYXRoPjxwYXRoIGQ9Ik0xNiAxM2guMDEiPjwvcGF0aD48cGF0aCBkPSJNMTAgMTZzLjggMSAyIDFjMS4zIDAgMi0xIDItMSI+PC9wYXRoPjwvc3ZnPjwvc3ZnPg==",
+    "questions": [
+      {
+        "zh": "宠物表情包从哪里打开？",
+        "en": "Where do I open the pet sticker studio?"
+      },
+      {
+        "zh": "怎么用我家猫的照片做表情包？",
+        "en": "How can I make stickers from my cat’s photo?"
+      },
+      {
+        "zh": "宠物表情包在首页哪里找？",
+        "en": "Where do I find pet stickers in the app?"
+      },
+      {
+        "zh": "从管家怎么打开表情包制作？",
+        "en": "How do I open sticker creation from the Butler?"
+      },
+      {
+        "zh": "可以给宠物制作聊天贴纸吗？",
+        "en": "Can I make a chat sticker from my pet?"
+      }
+    ]
+  },
+  {
+    "id": "checkup",
+    "app": "体检准备",
+    "label": "帮我整理下次体检要问的问题",
+    "prompt": "帮我整理下次体检要问的问题",
+    "accent": "#4c81a4",
+    "iconSrc": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4OCIgaGVpZ2h0PSI4OCIgdmlld0JveD0iMCAwIDg4IDg4Ij48cmVjdCB3aWR0aD0iODgiIGhlaWdodD0iODgiIHJ4PSIyNCIgZmlsbD0iIzRjODFhNCIvPjxzdmcgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB3aWR0aD0iNTgiIGhlaWdodD0iNTgiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjEuOTUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgY2xhc3M9Imx1Y2lkZSBsdWNpZGUtY2xpcGJvYXJkLWNoZWNrIiBhcmlhLWhpZGRlbj0idHJ1ZSIgeD0iMTUiIHk9IjE1Ij48cmVjdCB3aWR0aD0iOCIgaGVpZ2h0PSI0IiB4PSI4IiB5PSIyIiByeD0iMSIgcnk9IjEiPjwvcmVjdD48cGF0aCBkPSJNMTYgNGgyYTIgMiAwIDAgMSAyIDJ2MTRhMiAyIDAgMCAxLTIgMkg2YTIgMiAwIDAgMS0yLTJWNmEyIDIgMCAwIDEgMi0yaDIiPjwvcGF0aD48cGF0aCBkPSJtOSAxNCAyIDIgNC00Ij48L3BhdGg+PC9zdmc+PC9zdmc+",
+    "questions": [
+      {
+        "zh": "帮我整理下次体检要问的问题",
+        "en": "What should I ask at the next checkup?"
+      },
+      {
+        "zh": "第一次做体检该准备哪些提问？",
+        "en": "What should I ask at a first wellness exam?"
+      },
+      {
+        "zh": "下次体检时怎么问目标体重？",
+        "en": "How can I ask about target weight at the next checkup?"
+      },
+      {
+        "zh": "体检时怎么问后续疫苗和驱虫？",
+        "en": "What should I ask about vaccines and parasite prevention?"
+      },
+      {
+        "zh": "给我一份三条体检提问清单",
+        "en": "Give me three questions for the next wellness exam"
+      }
+    ]
+  },
+  {
+    "id": "vetNotes",
+    "app": "就诊准备",
+    "label": "帮我整理要带去医院的记录",
+    "prompt": "帮我整理要带去医院的记录",
+    "accent": "#876fb0",
+    "iconSrc": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4OCIgaGVpZ2h0PSI4OCIgdmlld0JveD0iMCAwIDg4IDg4Ij48cmVjdCB3aWR0aD0iODgiIGhlaWdodD0iODgiIHJ4PSIyNCIgZmlsbD0iIzg3NmZiMCIvPjxzdmcgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB3aWR0aD0iNTgiIGhlaWdodD0iNTgiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjEuOTUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgY2xhc3M9Imx1Y2lkZSBsdWNpZGUtbm90ZWJvb2stcGVuIiBhcmlhLWhpZGRlbj0idHJ1ZSIgeD0iMTUiIHk9IjE1Ij48cGF0aCBkPSJNMTMuNCAySDZhMiAyIDAgMCAwLTIgMnYxNmEyIDIgMCAwIDAgMiAyaDEyYTIgMiAwIDAgMCAyLTJ2LTcuNCI+PC9wYXRoPjxwYXRoIGQ9Ik0yIDZoNCI+PC9wYXRoPjxwYXRoIGQ9Ik0yIDEwaDQiPjwvcGF0aD48cGF0aCBkPSJNMiAxNGg0Ij48L3BhdGg+PHBhdGggZD0iTTIgMThoNCI+PC9wYXRoPjxwYXRoIGQ9Ik0yMS4zNzggNS42MjZhMSAxIDAgMSAwLTMuMDA0LTMuMDA0bC01LjAxIDUuMDEyYTIgMiAwIDAgMC0uNTA2Ljg1NGwtLjgzNyAyLjg3YS41LjUgMCAwIDAgLjYyLjYybDIuODctLjgzN2EyIDIgMCAwIDAgLjg1NC0uNTA2eiI+PC9wYXRoPjwvc3ZnPjwvc3ZnPg==",
+    "questions": [
+      {
+        "zh": "帮我整理要带去医院的记录",
+        "en": "Organize notes to take to the vet"
+      },
+      {
+        "zh": "带宠物就诊前从档案抄什么？",
+        "en": "What should I copy from the profile before a vet visit?"
+      },
+      {
+        "zh": "帮我把体重和用药整理成看诊清单",
+        "en": "Make a vet checklist from recorded weights and medications"
+      },
+      {
+        "zh": "去宠物医院要带哪些旧资料？",
+        "en": "Which old records should I bring to the vet?"
+      },
+      {
+        "zh": "怎么记录变化，方便兽医了解？",
+        "en": "How should I note changes to discuss with the vet?"
+      }
+    ]
+  },
+  {
+    "id": "anniversary",
+    "app": "生日和纪念日",
+    "label": "它的生日和到家日分别是哪天？",
+    "prompt": "它的生日和到家日分别是哪天？",
+    "accent": "#c45878",
+    "iconSrc": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4OCIgaGVpZ2h0PSI4OCIgdmlld0JveD0iMCAwIDg4IDg4Ij48cmVjdCB3aWR0aD0iODgiIGhlaWdodD0iODgiIHJ4PSIyNCIgZmlsbD0iI2M0NTg3OCIvPjxzdmcgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB3aWR0aD0iNTgiIGhlaWdodD0iNTgiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjEuOTUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgY2xhc3M9Imx1Y2lkZSBsdWNpZGUtY2FrZS1zbGljZSIgYXJpYS1oaWRkZW49InRydWUiIHg9IjE1IiB5PSIxNSI+PHBhdGggZD0iTTE2IDEzSDMiPjwvcGF0aD48cGF0aCBkPSJNMTYgMTdIMyI+PC9wYXRoPjxwYXRoIGQ9Im03LjIgNy45LTMuMzg4IDIuNUEyIDIgMCAwIDAgMyAxMi4wMVYyMGExIDEgMCAwIDAgMSAxaDE2YTEgMSAwIDAgMCAxLTF2LTguNjU0YzAtMi0yLjQ0LTYuMDI2LTYuNDQtOC4wMjZhMSAxIDAgMCAwLTEuMDgyLjA1N0wxMC40IDUuNiI+PC9wYXRoPjxjaXJjbGUgY3g9IjkiIGN5PSI3IiByPSIyIj48L2NpcmNsZT48L3N2Zz48L3N2Zz4=",
+    "questions": [
+      {
+        "zh": "它的生日和到家日分别是哪天？",
+        "en": "What are my pet’s birthday and gotcha day?"
+      },
+      {
+        "zh": "我的宠物有记录生日吗？",
+        "en": "Is my pet’s birthday saved?"
+      },
+      {
+        "zh": "档案里的领养日期是多少？",
+        "en": "What adoption date is in the profile?"
+      },
+      {
+        "zh": "我在哪给它补一个生日？",
+        "en": "Where can I add a missing birthday?"
+      },
+      {
+        "zh": "在哪修改宠物到家纪念日？",
+        "en": "Where can I change my pet’s gotcha day?"
+      }
+    ]
+  },
+  {
+    "id": "allergies",
+    "app": "过敏记录",
+    "label": "档案里记录了哪些过敏食材？",
+    "prompt": "档案里记录了哪些过敏食材？",
+    "accent": "#458f88",
+    "iconSrc": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4OCIgaGVpZ2h0PSI4OCIgdmlld0JveD0iMCAwIDg4IDg4Ij48cmVjdCB3aWR0aD0iODgiIGhlaWdodD0iODgiIHJ4PSIyNCIgZmlsbD0iIzQ1OGY4OCIvPjxzdmcgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB3aWR0aD0iNTgiIGhlaWdodD0iNTgiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjEuOTUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgY2xhc3M9Imx1Y2lkZSBsdWNpZGUtbGVhZiIgYXJpYS1oaWRkZW49InRydWUiIHg9IjE1IiB5PSIxNSI+PHBhdGggZD0iTTExIDIwQTcgNyAwIDAgMSA5LjggNi4xQzE1LjUgNSAxNyA0LjQ4IDE5IDJjMSAyIDIgNC4xOCAyIDggMCA1LjUtNC43OCAxMC0xMCAxMFoiPjwvcGF0aD48cGF0aCBkPSJNMiAyMWMwLTMgMS44NS01LjM2IDUuMDgtNkM5LjUgMTQuNTIgMTIgMTMgMTMgMTIiPjwvcGF0aD48L3N2Zz48L3N2Zz4=",
+    "questions": [
+      {
+        "zh": "档案里记录了哪些过敏食材？",
+        "en": "What allergies are recorded in the profile?"
+      },
+      {
+        "zh": "给我看一下它以前记过的过敏",
+        "en": "Show me my pet’s recorded allergies"
+      },
+      {
+        "zh": "给兽医看哪几项过敏备注？",
+        "en": "Which allergy notes can I show the vet?"
+      },
+      {
+        "zh": "没有过敏记录时该怎么补？",
+        "en": "How do I add a missing allergy record?"
+      },
+      {
+        "zh": "我买粮前要核对哪些已记录的食材？",
+        "en": "Which recorded ingredients should I check before buying food?"
+      }
+    ]
+  },
+  {
+    "id": "medications",
+    "app": "用药记录",
+    "label": "档案里记录了哪些药？",
+    "prompt": "档案里记录了哪些药？",
+    "accent": "#b6748b",
+    "iconSrc": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4OCIgaGVpZ2h0PSI4OCIgdmlld0JveD0iMCAwIDg4IDg4Ij48cmVjdCB3aWR0aD0iODgiIGhlaWdodD0iODgiIHJ4PSIyNCIgZmlsbD0iI2I2NzQ4YiIvPjxzdmcgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB3aWR0aD0iNTgiIGhlaWdodD0iNTgiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjEuOTUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgY2xhc3M9Imx1Y2lkZSBsdWNpZGUtcGlsbCIgYXJpYS1oaWRkZW49InRydWUiIHg9IjE1IiB5PSIxNSI+PHBhdGggZD0ibTEwLjUgMjAuNSAxMC0xMGE0Ljk1IDQuOTUgMCAxIDAtNy03bC0xMCAxMGE0Ljk1IDQuOTUgMCAxIDAgNyA3WiI+PC9wYXRoPjxwYXRoIGQ9Im04LjUgOC41IDcgNyI+PC9wYXRoPjwvc3ZnPjwvc3ZnPg==",
+    "questions": [
+      {
+        "zh": "档案里记录了哪些药？",
+        "en": "Which medicines are listed in the profile?"
+      },
+      {
+        "zh": "帮我列出它已记录的用药",
+        "en": "List medications I have already recorded"
+      },
+      {
+        "zh": "给兽医看的用药清单在哪？",
+        "en": "Where can I find the medication list for the vet?"
+      },
+      {
+        "zh": "没有用药记录能补上吗？",
+        "en": "Can I add a missing medication record?"
+      },
+      {
+        "zh": "宠物档案里有药名吗？",
+        "en": "Does the profile contain medication names?"
+      }
+    ]
+  },
+  {
+    "id": "visits",
+    "app": "就诊历史",
+    "label": "最近记录了哪些就诊？",
+    "prompt": "最近记录了哪些就诊？",
+    "accent": "#478ca1",
+    "iconSrc": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4OCIgaGVpZ2h0PSI4OCIgdmlld0JveD0iMCAwIDg4IDg4Ij48cmVjdCB3aWR0aD0iODgiIGhlaWdodD0iODgiIHJ4PSIyNCIgZmlsbD0iIzQ3OGNhMSIvPjxzdmcgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB3aWR0aD0iNTgiIGhlaWdodD0iNTgiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjEuOTUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgY2xhc3M9Imx1Y2lkZSBsdWNpZGUtaG9zcGl0YWwiIGFyaWEtaGlkZGVuPSJ0cnVlIiB4PSIxNSIgeT0iMTUiPjxwYXRoIGQ9Ik0xMiA3djQiPjwvcGF0aD48cGF0aCBkPSJNMTQgMjF2LTNhMiAyIDAgMCAwLTQgMHYzIj48L3BhdGg+PHBhdGggZD0iTTE0IDloLTQiPjwvcGF0aD48cGF0aCBkPSJNMTggMTFoMmEyIDIgMCAwIDEgMiAydjZhMiAyIDAgMCAxLTIgMkg0YTIgMiAwIDAgMS0yLTJ2LTlhMiAyIDAgMCAxIDItMmgyIj48L3BhdGg+PHBhdGggZD0iTTE4IDIxVjVhMiAyIDAgMCAwLTItMkg4YTIgMiAwIDAgMC0yIDJ2MTYiPjwvcGF0aD48L3N2Zz48L3N2Zz4=",
+    "questions": [
+      {
+        "zh": "最近记录了哪些就诊？",
+        "en": "What vet visits have I logged recently?"
+      },
+      {
+        "zh": "给我看它以前的就诊日期",
+        "en": "Show me my pet’s logged visit dates"
+      },
+      {
+        "zh": "上一次就诊备注是什么？",
+        "en": "What was the note from the last visit?"
+      },
+      {
+        "zh": "留档的就诊记录在哪看？",
+        "en": "Where can I see saved vet visits?"
+      },
+      {
+        "zh": "还没记过就诊时怎么补？",
+        "en": "How do I add a past vet visit to the journal?"
+      }
+    ]
+  },
+  {
+    "id": "vaccines",
+    "app": "疫苗日程",
+    "label": "最近的疫苗日程是什么？",
+    "prompt": "最近的疫苗日程是什么？",
+    "accent": "#6265b8",
+    "iconSrc": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4OCIgaGVpZ2h0PSI4OCIgdmlld0JveD0iMCAwIDg4IDg4Ij48cmVjdCB3aWR0aD0iODgiIGhlaWdodD0iODgiIHJ4PSIyNCIgZmlsbD0iIzYyNjViOCIvPjxzdmcgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB3aWR0aD0iNTgiIGhlaWdodD0iNTgiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjEuOTUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgY2xhc3M9Imx1Y2lkZSBsdWNpZGUtc3lyaW5nZSIgYXJpYS1oaWRkZW49InRydWUiIHg9IjE1IiB5PSIxNSI+PHBhdGggZD0ibTE4IDIgNCA0Ij48L3BhdGg+PHBhdGggZD0ibTE3IDcgMy0zIj48L3BhdGg+PHBhdGggZD0iTTE5IDkgOC43IDE5LjNjLTEgMS0yLjUgMS0zLjQgMGwtLjYtLjZjLTEtMS0xLTIuNSAwLTMuNEwxNSA1Ij48L3BhdGg+PHBhdGggZD0ibTkgMTEgNCA0Ij48L3BhdGg+PHBhdGggZD0ibTUgMTktMyAzIj48L3BhdGg+PHBhdGggZD0ibTE0IDQgNiA2Ij48L3BhdGg+PC9zdmc+PC9zdmc+",
+    "questions": [
+      {
+        "zh": "最近的疫苗日程是什么？",
+        "en": "What is my pet’s vaccination schedule?"
+      },
+      {
+        "zh": "疫苗日历里安排了下一次吗？",
+        "en": "Is the next vaccine scheduled?"
+      },
+      {
+        "zh": "我在日历里完成过疫苗提醒吗？",
+        "en": "Have I marked a vaccine reminder complete?"
+      },
+      {
+        "zh": "有没做完的疫苗提醒吗？",
+        "en": "Do I have an open vaccination reminder?"
+      },
+      {
+        "zh": "在哪里添加一次疫苗安排？",
+        "en": "Where can I add a vaccine appointment?"
+      }
+    ]
+  },
+  {
+    "id": "deworming",
+    "app": "驱虫日程",
+    "label": "最近的驱虫日程是什么？",
+    "prompt": "最近的驱虫日程是什么？",
+    "accent": "#568ab7",
+    "iconSrc": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4OCIgaGVpZ2h0PSI4OCIgdmlld0JveD0iMCAwIDg4IDg4Ij48cmVjdCB3aWR0aD0iODgiIGhlaWdodD0iODgiIHJ4PSIyNCIgZmlsbD0iIzU2OGFiNyIvPjxzdmcgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB3aWR0aD0iNTgiIGhlaWdodD0iNTgiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjEuOTUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgY2xhc3M9Imx1Y2lkZSBsdWNpZGUtc2hpZWxkLWNoZWNrIiBhcmlhLWhpZGRlbj0idHJ1ZSIgeD0iMTUiIHk9IjE1Ij48cGF0aCBkPSJNMjAgMTNjMCA1LTMuNSA3LjUtNy42NiA4Ljk1YTEgMSAwIDAgMS0uNjctLjAxQzcuNSAyMC41IDQgMTggNCAxM1Y2YTEgMSAwIDAgMSAxLTFjMiAwIDQuNS0xLjIgNi4yNC0yLjcyYTEuMTcgMS4xNyAwIDAgMSAxLjUyIDBDMTQuNTEgMy44MSAxNyA1IDE5IDVhMSAxIDAgMCAxIDEgMXoiPjwvcGF0aD48cGF0aCBkPSJtOSAxMiAyIDIgNC00Ij48L3BhdGg+PC9zdmc+PC9zdmc+",
+    "questions": [
+      {
+        "zh": "最近的驱虫日程是什么？",
+        "en": "What is my pet’s deworming schedule?"
+      },
+      {
+        "zh": "我安排下次驱虫了吗？",
+        "en": "Have I scheduled the next deworming reminder?"
+      },
+      {
+        "zh": "以前在日历里完成过驱虫提醒吗？",
+        "en": "Have I marked a deworming reminder complete?"
+      },
+      {
+        "zh": "还有驱虫事项没完成吗？",
+        "en": "Are any deworming reminders still open?"
+      },
+      {
+        "zh": "在哪里加一个驱虫提醒？",
+        "en": "Where can I add a deworming reminder?"
+      }
+    ]
+  },
+  {
+    "id": "countWatch",
+    "app": "数量看护",
+    "label": "三只猫突然少了一只，怎么设置提醒？",
+    "prompt": "三只猫突然少了一只，怎么设置提醒？",
+    "accent": "#6f7dca",
+    "iconSrc": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4OCIgaGVpZ2h0PSI4OCIgdmlld0JveD0iMCAwIDg4IDg4Ij48cmVjdCB3aWR0aD0iODgiIGhlaWdodD0iODgiIHJ4PSIyNCIgZmlsbD0iIzZmN2RjYSIvPjxzdmcgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB3aWR0aD0iNTgiIGhlaWdodD0iNTgiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjEuOTUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgY2xhc3M9Imx1Y2lkZSBsdWNpZGUtc2Nhbi1leWUiIGFyaWEtaGlkZGVuPSJ0cnVlIiB4PSIxNSIgeT0iMTUiPjxwYXRoIGQ9Ik0zIDdWNWEyIDIgMCAwIDEgMi0yaDIiPjwvcGF0aD48cGF0aCBkPSJNMTcgM2gyYTIgMiAwIDAgMSAyIDJ2MiI+PC9wYXRoPjxwYXRoIGQ9Ik0yMSAxN3YyYTIgMiAwIDAgMS0yIDJoLTIiPjwvcGF0aD48cGF0aCBkPSJNNyAyMUg1YTIgMiAwIDAgMS0yLTJ2LTIiPjwvcGF0aD48Y2lyY2xlIGN4PSIxMiIgY3k9IjEyIiByPSIxIj48L2NpcmNsZT48cGF0aCBkPSJNMTguOTQ0IDEyLjMzYTEgMSAwIDAgMCAwLS42NiA3LjUgNy41IDAgMCAwLTEzLjg4OCAwIDEgMSAwIDAgMCAwIC42NiA3LjUgNy41IDAgMCAwIDEzLjg4OCAwIj48L3BhdGg+PC9zdmc+PC9zdmc+",
+    "questions": [
+      {
+        "zh": "三只猫突然少了一只，怎么设置提醒？",
+        "en": "How do I set an alert if one of three cats is missing?"
+      },
+      {
+        "zh": "哪里打开数量看护？",
+        "en": "Where do I turn on pet count monitoring?"
+      },
+      {
+        "zh": "猫数减少的警报在哪里看？",
+        "en": "Where can I see a cat count alert?"
+      },
+      {
+        "zh": "数量提醒能确定是哪只猫没出现吗？",
+        "en": "Can a count alert identify which cat is missing?"
+      },
+      {
+        "zh": "怎么设置一个区域平常有几只猫？",
+        "en": "How do I set the expected cat count for a zone?"
+      }
+    ]
+  },
+  {
+    "id": "feedback",
+    "app": "开发者反馈",
+    "label": "怎么给开发者反馈？",
+    "prompt": "怎么给开发者反馈？",
+    "accent": "#b96367",
+    "iconSrc": "data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4OCIgaGVpZ2h0PSI4OCIgdmlld0JveD0iMCAwIDg4IDg4Ij48cmVjdCB3aWR0aD0iODgiIGhlaWdodD0iODgiIHJ4PSIyNCIgZmlsbD0iI2I5NjM2NyIvPjxzdmcgeG1sbnM9Imh0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnIiB3aWR0aD0iNTgiIGhlaWdodD0iNTgiIHZpZXdCb3g9IjAgMCAyNCAyNCIgZmlsbD0ibm9uZSIgc3Ryb2tlPSIjZmZmIiBzdHJva2Utd2lkdGg9IjEuOTUiIHN0cm9rZS1saW5lY2FwPSJyb3VuZCIgc3Ryb2tlLWxpbmVqb2luPSJyb3VuZCIgY2xhc3M9Imx1Y2lkZSBsdWNpZGUtbWVzc2FnZS1jaXJjbGUtaGVhcnQiIGFyaWEtaGlkZGVuPSJ0cnVlIiB4PSIxNSIgeT0iMTUiPjxwYXRoIGQ9Ik0yLjk5MiAxNi4zNDJhMiAyIDAgMCAxIC4wOTQgMS4xNjdsLTEuMDY1IDMuMjlhMSAxIDAgMCAwIDEuMjM2IDEuMTY4bDMuNDEzLS45OThhMiAyIDAgMCAxIDEuMDk5LjA5MiAxMCAxMCAwIDEgMC00Ljc3Ny00LjcxOSI+PC9wYXRoPjxwYXRoIGQ9Ik03LjgyOCAxMy4wN0EzIDMgMCAwIDEgMTIgOC43NjRhMyAzIDAgMCAxIDUuMDA0IDIuMjI0IDMgMyAwIDAgMS0uODMyIDIuMDgzbC0zLjQ0NyAzLjYyYTEgMSAwIDAgMS0xLjQ1LS4wMDF6Ij48L3BhdGg+PC9zdmc+PC9zdmc+",
+    "questions": [
+      {
+        "zh": "怎么给开发者反馈？",
+        "en": "How do I contact the developer?"
+      },
+      {
+        "zh": "反馈时能附截图吗？",
+        "en": "Can I attach a screenshot to feedback?"
+      },
+      {
+        "zh": "我在哪里提交使用意见？",
+        "en": "Where do I submit feedback about the app?"
+      },
+      {
+        "zh": "怎么从管家打开反馈入口？",
+        "en": "How do I open feedback from the Butler?"
+      },
+      {
+        "zh": "在「我的」里面哪里能联系开发者？",
+        "en": "Where do I contact the developer from my account?"
+      }
+    ]
+  }
+];
+
+</script>
+  <script>
+// Offline interaction sample. No sender, model, persistence, pet record or account access.
+(() => {
+  'use strict'
+  const el=id=>document.getElementById(id)
+  const canvas=el('sky'), hits=el('hits'), input=el('draft'), sample=el('sample')
+  const dialog=el('questions'), list=el('list'), clear=el('clear'), status=el('status')
+  const data=window.WATCHPAW_QUESTIONS, orbit=data.slice(0,12)
+  const byId=new Map(data.map(row=>[row.id,row]))
+  const media=matchMedia('(prefers-reduced-motion: reduce)')
+  const buttons=new Map()
+  let scene=null, active=null, inserted='', selecting=false, composing=false, timer=0
+  function announce(text) { status.textContent=text }
+  function preview(item, glow=false) {
+    if (!item) return
+    active=item
+    sample.dataset.idea=item.id
+    sample.setAttribute('aria-label','填入问题，'+item.prompt)
+    sample.style.setProperty('--accent',item.accent)
+    const image=el('sampleIcon')
+    image.src=item.iconSrc
+    image.hidden=false
+    image.onerror=()=>{image.hidden=true}
+    el('label').textContent=item.prompt
+    clearTimeout(timer)
+    sample.classList.toggle('glow',glow)
+    if (glow) timer=setTimeout(()=>sample.classList.remove('glow'),1450)
+  }
+  function sync(){
+    const focused=document.activeElement
+    scene?.setFocused(dialog.open || composing || Boolean(input.value) || focused===input ||
+      buttons.size>0 && hits.contains(focused) || focused===sample || selecting)
+    clear.disabled=!input.value
+    input.style.height='auto'
+    input.style.height=Math.min(input.scrollHeight,112)+'px'
+  }
+  function replace(text){
+    if(composing) return false
+    const old=input.value, start=input.selectionStart,end=input.selectionEnd,dir=input.selectionDirection
+    if(old && old!==text && (!text || old!==inserted)) {
+      const ok=confirm(text?'用这个问题替换当前草稿？':'清空当前草稿？')
+      if(!ok || old!==input.value){
+        if(dialog.open)dialog.close()
+        input.focus({preventScroll:true})
+        if(old===input.value) input.setSelectionRange(start,end,dir)
+        return false
+      }
+    }
+    if(dialog.open)dialog.close()
+    // In the app this is chooseSuggestion(text), never a second composer.
+    input.value=text
+    inserted=text
+    input.focus({preventScroll:true})
+    input.setSelectionRange(text.length,text.length)
+    sync()
+    announce(text?'已填入草稿，尚未发送。':'草稿已清空。')
+    return true
+  }
+  function choose(item) {
+    if(!item || !replace(item.prompt))return
+    preview(item,true)
+    scene?.highlight(item.id)
+  }
+  function buttonFor(item) {
+    const button=document.createElement('button')
+    button.type='button'
+    button.setAttribute('aria-label',item.app+'，'+item.prompt)
+    button.dataset.idea=item.id
+    button.style.cssText='pointer-events:none;position:absolute;left:0;top:0;display:block;width:44px;height:44px;padding:0;background:transparent;border:0;border-radius:14px'
+    button.addEventListener('focus',()=>{preview(item,true);sync()})
+    button.addEventListener('click',()=>choose(item))
+    hits.append(button)
+    buttons.set(item.id,button)
+  }
+  for(const item of orbit)buttonFor(item)
+  function position(points) {
+    for(const {id,x,y,z} of points) {
+      const button=buttons.get(id)
+      button.style.transform='translate3d('+x+'px,'+y+'px,0) translate(-50%,-50%)'
+      button.style.zIndex=String(Math.round(100+z*100))
+    }
+  }
+  function begin(){
+    if(scene || !window.createMikaNebula)return
+    try {
+      scene=window.createMikaNebula(canvas,orbit,{
+        desktopScale:1.25, reduced:media.matches, featured:['water','weight','care'],onProject:position,
+        onArrive(id) {
+          if(input.value || dialog.open || composing || hits.contains(document.activeElement))return
+          preview(byId.get(id),true)
+        }
+      })
+      sync()
+    } catch {
+      hits.hidden=true
+      el('stage').hidden=true
+      announce('星云加载失败，仍可从问题列表选择。')
+    }
+  }
+  function pickAt(event){
+    const rect=canvas.getBoundingClientRect()
+    return scene?.hit(event.clientX-rect.left,event.clientY-rect.top)
+  }
+  canvas.addEventListener('pointermove',ev=>{
+    if(ev.pointerType==='mouse')canvas.style.cursor=pickAt(ev)?'pointer':'default'
+  })
+  canvas.addEventListener('pointerdown',()=>{selecting=true;sync()})
+  document.addEventListener('pointerup',()=>{selecting=false;sync()})
+  document.addEventListener('pointercancel',()=>{selecting=false;sync()})
+  canvas.addEventListener('click',ev=>choose(byId.get(pickAt(ev))))
+  sample.addEventListener('click',()=>choose(active))
+  input.addEventListener('input',()=>{inserted='';sync()})
+  input.addEventListener('compositionstart',()=>{composing=true;sync()})
+  input.addEventListener('compositionend',()=>{composing=false;sync()})
+  document.addEventListener('focusin',sync)
+  document.addEventListener('focusout',()=>queueMicrotask(sync))
+  document.addEventListener('keydown',ev=>{
+    if(ev.isComposing || composing)return
+    if(ev.key==='Escape' && hits.contains(document.activeElement)) input.focus()
+  })
+  clear.addEventListener('click',()=>{ if(replace('')){input.blur();sync()} })
+  const search=document.createElement('input')
+  search.type='search'
+  search.placeholder='搜索 '+data.reduce((n,item)=>n+item.questions.length,0)+' 个问题'
+  search.setAttribute('aria-label','搜索照护问题')
+  list.append(search)
+  const entries=[]
+  for(const item of data)for(const question of item.questions) {
+    const row=document.createElement('button'), img=document.createElement('img'), text=document.createElement('span')
+    row.type='button'
+    row.dataset.idea=item.id
+    img.alt=''
+    img.src=item.iconSrc
+    text.textContent=question.zh
+    row.append(img,text)
+    row.addEventListener('click',()=>choose({...item,prompt:question.zh}))
+    list.append(row)
+    entries.push([row,item.app+' '+question.zh])
+  }
+  function filter(){
+    const q=search.value.trim()
+    let count=0
+    for(const [row,text] of entries) {
+      const match=text.includes(q)
+      row.style.display=match?'':'none'
+      if(match)count++
+    }
+    el('empty').textContent='没有找到匹配的问题'
+    el('empty').style.display=count?'none':'block'
+  }
+  search.addEventListener('input',filter)
+  el('all').addEventListener('click',()=>{
+    search.value='';filter()
+    dialog.showModal();dialog.scrollTop=0;sync()
+  })
+  el('close').addEventListener('click',()=>dialog.close())
+  dialog.addEventListener('close',sync)
+  media.addEventListener('change',()=>scene?.setReduced(media.matches))
+  window.addEventListener('pagehide',()=>{clearTimeout(timer);scene?.destroy();scene=null})
+  window.addEventListener('pageshow',begin)
+  preview(orbit[0])
+  begin()
+})()
+
+</script>
+<template id="licenses">Mika
+Copyright 2026 wangzan101
+
+
+                                 Apache License
+                           Version 2.0, January 2004
+                        http://www.apache.org/licenses/
+
+   TERMS AND CONDITIONS FOR USE, REPRODUCTION, AND DISTRIBUTION
+
+   1. Definitions.
+
+      "License" shall mean the terms and conditions for use, reproduction,
+      and distribution as defined by Sections 1 through 9 of this document.
+
+      "Licensor" shall mean the copyright owner or entity authorized by
+      the copyright owner that is granting the License.
+
+      "Legal Entity" shall mean the union of the acting entity and all
+      other entities that control, are controlled by, or are under common
+      control with that entity. For the purposes of this definition,
+      "control" means (i) the power, direct or indirect, to cause the
+      direction or management of such entity, whether by contract or
+      otherwise, or (ii) ownership of fifty percent (50%) or more of the
+      outstanding shares, or (iii) beneficial ownership of such entity.
+
+      "You" (or "Your") shall mean an individual or Legal Entity
+      exercising permissions granted by this License.
+
+      "Source" form shall mean the preferred form for making modifications,
+      including but not limited to software source code, documentation
+      source, and configuration files.
+
+      "Object" form shall mean any form resulting from mechanical
+      transformation or translation of a Source form, including but
+      not limited to compiled object code, generated documentation,
+      and conversions to other media types.
+
+      "Work" shall mean the work of authorship, whether in Source or
+      Object form, made available under the License, as indicated by a
+      copyright notice that is included in or attached to the work
+      (an example is provided in the Appendix below).
+
+      "Derivative Works" shall mean any work, whether in Source or Object
+      form, that is based on (or derived from) the Work and for which the
+      editorial revisions, annotations, elaborations, or other modifications
+      represent, as a whole, an original work of authorship. For the purposes
+      of this License, Derivative Works shall not include works that remain
+      separable from, or merely link (or bind by name) to the interfaces of,
+      the Work and Derivative Works thereof.
+
+      "Contribution" shall mean any work of authorship, including
+      the original version of the Work and any modifications or additions
+      to that Work or Derivative Works thereof, that is intentionally
+      submitted to Licensor for inclusion in the Work by the copyright owner
+      or by an individual or Legal Entity authorized to submit on behalf of
+      the copyright owner. For the purposes of this definition, "submitted"
+      means any form of electronic, verbal, or written communication sent
+      to the Licensor or its representatives, including but not limited to
+      communication on electronic mailing lists, source code control systems,
+      and issue tracking systems that are managed by, or on behalf of, the
+      Licensor for the purpose of discussing and improving the Work, but
+      excluding communication that is conspicuously marked or otherwise
+      designated in writing by the copyright owner as "Not a Contribution."
+
+      "Contributor" shall mean Licensor and any individual or Legal Entity
+      on behalf of whom a Contribution has been received by Licensor and
+      subsequently incorporated within the Work.
+
+   2. Grant of Copyright License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      copyright license to reproduce, prepare Derivative Works of,
+      publicly display, publicly perform, sublicense, and distribute the
+      Work and such Derivative Works in Source or Object form.
+
+   3. Grant of Patent License. Subject to the terms and conditions of
+      this License, each Contributor hereby grants to You a perpetual,
+      worldwide, non-exclusive, no-charge, royalty-free, irrevocable
+      (except as stated in this section) patent license to make, have made,
+      use, offer to sell, sell, import, and otherwise transfer the Work,
+      where such license applies only to those patent claims licensable
+      by such Contributor that are necessarily infringed by their
+      Contribution(s) alone or by combination of their Contribution(s)
+      with the Work to which such Contribution(s) was submitted. If You
+      institute patent litigation against any entity (including a
+      cross-claim or counterclaim in a lawsuit) alleging that the Work
+      or a Contribution incorporated within the Work constitutes direct
+      or contributory patent infringement, then any patent licenses
+      granted to You under this License for that Work shall terminate
+      as of the date such litigation is filed.
+
+   4. Redistribution. You may reproduce and distribute copies of the
+      Work or Derivative Works thereof in any medium, with or without
+      modifications, and in Source or Object form, provided that You
+      meet the following conditions:
+
+      (a) You must give any other recipients of the Work or
+          Derivative Works a copy of this License; and
+
+      (b) You must cause any modified files to carry prominent notices
+          stating that You changed the files; and
+
+      (c) You must retain, in the Source form of any Derivative Works
+          that You distribute, all copyright, patent, trademark, and
+          attribution notices from the Source form of the Work,
+          excluding those notices that do not pertain to any part of
+          the Derivative Works; and
+
+      (d) If the Work includes a "NOTICE" text file as part of its
+          distribution, then any Derivative Works that You distribute must
+          include a readable copy of the attribution notices contained
+          within such NOTICE file, excluding those notices that do not
+          pertain to any part of the Derivative Works, in at least one
+          of the following places: within a NOTICE text file distributed
+          as part of the Derivative Works; within the Source form or
+          documentation, if provided along with the Derivative Works; or,
+          within a display generated by the Derivative Works, if and
+          wherever such third-party notices normally appear. The contents
+          of the NOTICE file are for informational purposes only and
+          do not modify the License. You may add Your own attribution
+          notices within Derivative Works that You distribute, alongside
+          or as an addendum to the NOTICE text from the Work, provided
+          that such additional attribution notices cannot be construed
+          as modifying the License.
+
+      You may add Your own copyright statement to Your modifications and
+      may provide additional or different license terms and conditions
+      for use, reproduction, or distribution of Your modifications, or
+      for any such Derivative Works as a whole, provided Your use,
+      reproduction, and distribution of the Work otherwise complies with
+      the conditions stated in this License.
+
+   5. Submission of Contributions. Unless You explicitly state otherwise,
+      any Contribution intentionally submitted for inclusion in the Work
+      by You to the Licensor shall be under the terms and conditions of
+      this License, without any additional terms or conditions.
+      Notwithstanding the above, nothing herein shall supersede or modify
+      the terms of any separate license agreement you may have executed
+      with Licensor regarding such Contributions.
+
+   6. Trademarks. This License does not grant permission to use the trade
+      names, trademarks, service marks, or product names of the Licensor,
+      except as required for reasonable and customary use in describing the
+      origin of the Work and reproducing the content of the NOTICE file.
+
+   7. Disclaimer of Warranty. Unless required by applicable law or
+      agreed to in writing, Licensor provides the Work (and each
+      Contributor provides its Contributions) on an "AS IS" BASIS,
+      WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or
+      implied, including, without limitation, any warranties or conditions
+      of TITLE, NON-INFRINGEMENT, MERCHANTABILITY, or FITNESS FOR A
+      PARTICULAR PURPOSE. You are solely responsible for determining the
+      appropriateness of using or redistributing the Work and assume any
+      risks associated with Your exercise of permissions under this License.
+
+   8. Limitation of Liability. In no event and under no legal theory,
+      whether in tort (including negligence), contract, or otherwise,
+      unless required by applicable law (such as deliberate and grossly
+      negligent acts) or agreed to in writing, shall any Contributor be
+      liable to You for damages, including any direct, indirect, special,
+      incidental, or consequential damages of any character arising as a
+      result of this License or out of the use or inability to use the
+      Work (including but not limited to damages for loss of goodwill,
+      work stoppage, computer failure or malfunction, or any and all
+      other commercial damages or losses), even if such Contributor
+      has been advised of the possibility of such damages.
+
+   9. Accepting Warranty or Additional Liability. While redistributing
+      the Work or Derivative Works thereof, You may choose to offer,
+      and charge a fee for, acceptance of support, warranty, indemnity,
+      or other liability obligations and/or rights consistent with this
+      License. However, in accepting such obligations, You may act only
+      on Your own behalf and on Your sole responsibility, not on behalf
+      of any other Contributor, and only if You agree to indemnify,
+      defend, and hold each Contributor harmless for any liability
+      incurred by, or claims asserted against, such Contributor by reason
+      of your accepting any such warranty or additional liability.
+
+   END OF TERMS AND CONDITIONS
+
+   APPENDIX: How to apply the Apache License to your work.
+
+      To apply the Apache License to your work, attach the following
+      boilerplate notice, with the fields enclosed by brackets "[]"
+      replaced with your own identifying information. (Don't include
+      the brackets!)  The text should be enclosed in the appropriate
+      comment syntax for the file format. We also recommend that a
+      file or class name and description of purpose be included on the
+      same "printed page" as the copyright notice for easier
+      identification within third-party archives.
+
+   Copyright [yyyy] [name of copyright owner]
+
+   Licensed under the Apache License, Version 2.0 (the "License");
+   you may not use this file except in compliance with the License.
+   You may obtain a copy of the License at
+
+       http://www.apache.org/licenses/LICENSE-2.0
+
+   Unless required by applicable law or agreed to in writing, software
+   distributed under the License is distributed on an "AS IS" BASIS,
+   WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied.
+   See the License for the specific language governing permissions and
+   limitations under the License.
+
+ISC License
+
+Copyright (c) for portions of Lucide are held by Cole Bemis 2013-2023 as part of Feather (MIT). All other copyright (c) for Lucide are held by Lucide Contributors 2025.
+
+Permission to use, copy, modify, and/or distribute this software for any
+purpose with or without fee is hereby granted, provided that the above
+copyright notice and this permission notice appear in all copies.
+
+THE SOFTWARE IS PROVIDED "AS IS" AND THE AUTHOR DISCLAIMS ALL WARRANTIES
+WITH REGARD TO THIS SOFTWARE INCLUDING ALL IMPLIED WARRANTIES OF
+MERCHANTABILITY AND FITNESS. IN NO EVENT SHALL THE AUTHOR BE LIABLE FOR
+ANY SPECIAL, DIRECT, INDIRECT, OR CONSEQUENTIAL DAMAGES OR ANY DAMAGES
+WHATSOEVER RESULTING FROM LOSS OF USE, DATA OR PROFITS, WHETHER IN AN
+ACTION OF CONTRACT, NEGLIGENCE OR OTHER TORTIOUS ACTION, ARISING OUT OF
+OR IN CONNECTION WITH THE USE OR PERFORMANCE OF THIS SOFTWARE.
+
+---
+
+The MIT License (MIT) (for portions derived from Feather)
+
+Copyright (c) 2013-2023 Cole Bemis
+
+Permission is hereby granted, free of charge, to any person obtaining a copy
+of this software and associated documentation files (the "Software"), to deal
+in the Software without restriction, including without limitation the rights
+to use, copy, modify, merge, publish, distribute, sublicense, and/or sell
+copies of the Software, and to permit persons to whom the Software is
+furnished to do so, subject to the following conditions:
+
+The above copyright notice and this permission notice shall be included in all
+copies or substantial portions of the Software.
+
+THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,
+FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE
+AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
+LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
+OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
+SOFTWARE.
+</template>
+</body>
+</html>

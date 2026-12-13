@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="color-scheme" content="light">
+  <title>WatchPaw · 猫咪管家</title>
+  <link rel="stylesheet" href="./preview.css">
+</head>
+<body>
+  <main class="butler" aria-label="WatchPaw 猫咪管家空对话">
+    <header class="topbar">
+      <div class="wordmark">
+        <img class="brand-icon" src="./icons/watchpaw.png" alt="" width="34" height="34">
+        <span class="wordmark-copy"><strong>WatchPaw</strong><span>猫咪管家</span></span>
+      </div>
+      <span class="private-note">离线预览</span>
+    </header>
+
+    <section class="empty-state" aria-labelledby="greeting">
+      <div class="sky" id="stage" aria-label="猫咪功能推荐">
+        <canvas id="sky" aria-hidden="true"></canvas>
+        <div id="hits" aria-label="推荐功能"></div>
+      </div>
+      <div class="greeting">
+        <h1 id="greeting">今天「糯米」怎么样？</h1>
+        <p>选一个照护话题，或直接问猫咪管家</p>
+      </div>
+      <div class="featured">
+        <button id="sample" class="sample" type="button" aria-label="填入当前推荐问题">
+          <span class="sample-mark"><img id="sampleIcon" alt="" hidden></span>
+          <span id="label">看看最近的体重变化</span>
+          <svg class="chevron" viewBox="0 0 16 16" aria-hidden="true"><path d="m6 3 5 5-5 5"/></svg>
+        </button>
+        <button id="all" class="all-questions" type="button">查看全部照护问题</button>
+      </div>
+    </section>
+
+    <section class="composer-area" aria-label="给猫咪管家的消息">
+      <div class="composer">
+        <label class="sr-only" for="draft">给管家发消息</label>
+        <textarea id="draft" rows="1" maxlength="4000" placeholder="给管家发消息" spellcheck="false"></textarea>
+        <button id="clear" class="clear" type="button" aria-label="清空草稿" title="清空草稿">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4.5 7h15M9 7V4.5h6V7m2.8 0-.8 12.5H7L6.2 7m3.6 4v5m4.4-5v5"/></svg>
+        </button>
+      </div>
+      <p class="composer-hint">选择问题只会填入草稿，不会发送</p>
+    </section>
+  </main>
+
+  <p id="status" class="sr-only" aria-live="polite" aria-atomic="true"></p>
+  <dialog id="questions" aria-labelledby="questionsTitle">
+    <header class="dialog-head">
+      <h2 id="questionsTitle">猫咪照护问题</h2>
+      <button id="close" class="close" type="button" aria-label="关闭">×</button>
+    </header>
+    <div id="list" class="question-list"></div>
+    <p id="empty" class="empty-list">照护问题加载后会显示在这里</p>
+  </dialog>
+
+  <script src="./nebula-renderer.js"></script>
+  <script src="./questions.js"></script>
+  <script src="./demo.js"></script>
+</body>
+</html>

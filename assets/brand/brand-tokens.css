@@ -1,0 +1,48 @@
+:root {
+  /* Three-Tier Washi Paper Surface Budget (unified with WatchPaw v2.0) */
+  --bg: #FBF9F7;
+  --bg-paper: #FBF9F7;
+  --surface-soft: #F3EFEA;
+  --bg-sand: #F3EFEA;
+  --surface: #FFFEFB;
+  --surface-sheet: #FFFEFB;
+
+  /* Sumi-Plum Ink Hierarchy */
+  --ink: #261F2D;
+  --ink-primary: #362D40;
+  --ink-soft: #5E5368;
+  --ink-muted: #5E5368;
+  --charcoal: #362D40;
+
+  /* Shibui Kiln Terracotta & Quiet Lilac Accents */
+  --accent: #BD5335;
+  --accent-fill: #BD5335;
+  --accent-strong: #A44428;
+  --accent-action: #362D40;
+  --accent-ink: #9E3F24;
+  --accent-wash: #F9EFEA;
+
+  /* Quiet Lilac Status (replaces neon mint) */
+  --mint: #F2ECF9;
+  --mint-ink: #664D8B;
+  --lilac-wash: #F2ECF9;
+  --lilac-ink: #664D8B;
+  --alert: #B83746;
+
+  /* 1px Editorial Hairlines */
+  --line: rgba(54, 45, 64, 0.13);
+  --line-hairline: rgba(54, 45, 64, 0.13);
+  --line-strong: rgba(54, 45, 64, 0.28);
+  --photo-outline: rgba(54, 45, 64, 0.07);
+
+  /* Typography — Zero-CDN Editorial Serif + Clean Humanist Sans */
+  --font-editorial: 'Songti SC', 'Hiragino Mincho ProN', 'STSong', 'Source Han Serif SC', 'Noto Serif CJK SC', 'PingFang SC', 'Microsoft YaHei UI', sans-serif;
+  --font-sans: -apple-system, BlinkMacSystemFont, 'PingFang SC', 'Hiragino Sans GB', 'Noto Sans CJK SC', 'Microsoft YaHei UI', system-ui, sans-serif;
+
+  /* Restrained Geometry & Motion */
+  --radius-media: 4px;
+  --radius-btn: 6px;
+  --radius-card: 6px;
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --space-section: clamp(4.5rem, 8.5vw, 7.75rem);
+}
